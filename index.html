@@ -1,1497 +1,1040 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Karunguzhi (KGZ) - Electronic Interlocking VDU Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karunguzhi (KGZ) Electronic Interlocking VDU Panel</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg-vdu: #050508;
-      --border-vdu: #d1e3f8;
-      --cyan-glow: #00e5ff;
-      --panel-bg: #080b12;
-      --led-red: #ff2a2a;
-      --led-green: #00e676;
-      --led-yellow: #ffd600;
-      --led-blue: #2979ff;
-      --led-off: #1e293b;
-    }
-
-    * { box-sizing: border-box; user-select: none; }
-
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: var(--bg-vdu);
+      font-family: 'Inter', sans-serif;
+      background: #080d14;
       color: #e2e8f0;
-      font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       margin: 0;
-      padding: 0;
+      padding: 8px;
       overflow-x: hidden;
     }
-
-    .vdu-font { font-family: "Consolas", "Courier New", monospace; }
-
-    .vdu-box {
-      background: var(--panel-bg);
-      border: 1.5px solid rgba(209, 227, 248, 0.85);
-      box-shadow: 0 0 6px rgba(0, 229, 255, 0.12), inset 0 0 8px rgba(0, 229, 255, 0.05);
-      border-radius: 6px;
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .vdu-panel {
+      background: linear-gradient(180deg, #0b121c 0%, #060a10 100%);
+      border: 1px solid #1e3a5f;
+      box-shadow: 0 0 24px rgba(0, 180, 255, 0.08), inset 0 1px 0 rgba(255,255,255,0.04);
     }
-
-    .vdu-header {
-      background: linear-gradient(180deg, #1d5bb8 0%, #0d3a82 100%);
-      border-bottom: 2px solid #7dd3fc;
-      box-shadow: 0 2px 10px rgba(0, 150, 255, 0.35);
-    }
-
     .led {
-      width: 11px; height: 11px; border-radius: 50%; display: inline-block;
-      border: 1px solid #94a3b8; background-color: var(--led-off); transition: all 0.15s ease;
-      flex-shrink: 0;
+      width: 11px; height: 11px; border-radius: 9999px;
+      border: 1.5px solid #475569; background: #111827;
+      transition: all 0.2s ease;
     }
-    .led-sm { width: 9px; height: 9px; }
-    .led-green { background-color: var(--led-green); border-color: #a7f3d0; box-shadow: 0 0 7px var(--led-green), inset 0 0 3px #ffffff; }
-    .led-red { background-color: var(--led-red); border-color: #fecaca; box-shadow: 0 0 7px var(--led-red), inset 0 0 3px #ffffff; }
-    .led-yellow { background-color: var(--led-yellow); border-color: #fef08a; box-shadow: 0 0 7px var(--led-yellow), inset 0 0 3px #ffffff; }
-    .led-blue { background-color: var(--led-blue); border-color: #bfdbfe; box-shadow: 0 0 7px var(--led-blue), inset 0 0 3px #ffffff; }
-    .led-white { background-color: #ffffff; border-color: #ffffff; box-shadow: 0 0 7px #ffffff; }
-
-    @keyframes flashRed {
-      0%, 49% { background-color: var(--led-red); box-shadow: 0 0 9px var(--led-red); }
-      50%, 100% { background-color: #3a0000; box-shadow: none; }
-    }
-    @keyframes flashYellow {
-      0%, 49% { background-color: var(--led-yellow); box-shadow: 0 0 9px var(--led-yellow); }
-      50%, 100% { background-color: #3a3000; box-shadow: none; }
-    }
-    @keyframes flashLineYellow {
-      0%, 49% { stroke: #ffd600; filter: drop-shadow(0 0 6px #ffd600); }
-      50%, 100% { stroke: #475569; filter: none; }
-    }
-    @keyframes flashLineFail {
-      0%, 49% { stroke: #ff2a2a; filter: drop-shadow(0 0 8px #ff2a2a); }
-      50%, 100% { stroke: #ffd600; filter: drop-shadow(0 0 6px #ffd600); }
-    }
-    .led-flash-red { animation: flashRed 0.9s infinite; }
-    .led-flash-yellow { animation: flashYellow 0.9s infinite; }
-    .pt-line-transit { animation: flashLineYellow 0.35s infinite; }
-    .pt-line-fail { animation: flashLineFail 0.35s infinite; }
-
-    .track-seg { stroke-width: 5.5; stroke-linecap: round; transition: stroke 0.15s ease; }
-    .track-clear { stroke: #cbd5e1; }
-    .track-occupied { stroke: #ff2a2a; filter: drop-shadow(0 0 4px #ff2a2a); }
-    .track-route { stroke: #ffd600; filter: drop-shadow(0 0 4px #ffd600); }
-    .sim-active .track-seg:hover { stroke-width: 8; cursor: pointer; }
-
-    .sig-group { cursor: pointer; }
-    .sig-dot { transition: all 0.15s ease; }
-    .sim-active .sig-group:hover circle { filter: brightness(1.25); }
-    .sim-active .sig-dot:hover { cursor: pointer; filter: brightness(1.3); }
-
-    .interactive { cursor: pointer; }
-
-    .vdu-btn {
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid #64748b; color: #f1f5f9; border-radius: 4px;
-      font-size: 9px; padding: 3px 6px; transition: all 0.12s; cursor: pointer;
-    }
-    .vdu-btn:active { transform: scale(0.95); }
-    .vdu-btn:hover { border-color: #38bdf8; color: #ffffff; }
-
-    .pt-locked {
-      border: 1px solid #f59e0b !important;
-      box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
-      border-radius: 4px; padding: 2px; background: rgba(245, 158, 11, 0.08);
-    }
-
-    #toast-container {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-      z-index: 120; display: flex; flex-direction: column; gap: 6px;
-      pointer-events: none; max-width: 92vw;
-    }
-    .vdu-toast {
-      background: rgba(15, 23, 42, 0.96); border: 1.5px solid #38bdf8; color: #f8fafc;
-      padding: 6px 14px; border-radius: 5px; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.03em; box-shadow: 0 4px 16px rgba(0,0,0,0.65); text-align: center;
-    }
-    .vdu-toast.toast-error { border-color: #ff2a2a; background: rgba(69, 10, 10, 0.96); color: #fecaca; }
-    .vdu-toast.toast-success { border-color: #00e676; background: rgba(6, 78, 59, 0.96); color: #a7f3d0; }
-    .vdu-toast.toast-warn { border-color: #ffd600; background: rgba(66, 32, 6, 0.96); color: #fef08a; }
-
-    @media (max-width: 899px) {
-      .vdu-btn { font-size: 9.5px; padding: 4px 7px; }
-      .led { width: 12px; height: 12px; }
-      .led-sm { width: 10px; height: 10px; }
-      #yard-svg-wrapper { -webkit-overflow-scrolling: touch; }
-    }
-
-    ::-webkit-scrollbar { height: 6px; width: 6px; }
-    ::-webkit-scrollbar-track { background: #050508; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    .led-green { background: #10b981; border-color: #6ee7b7; box-shadow: 0 0 8px #10b981, 0 0 14px rgba(16,185,129,0.5); }
+    .led-red { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 8px #ef4444, 0 0 14px rgba(239,68,68,0.5); }
+    .led-yellow { background: #f59e0b; border-color: #fde68a; box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245,158,11,0.5); }
+    .led-cyan { background: #06b6d4; border-color: #a5f3fc; box-shadow: 0 0 8px #06b6d4; }
+    .track-line { cursor: pointer; transition: stroke 0.15s ease, filter 0.15s ease; }
+    .track-line:hover { filter: drop-shadow(0 0 5px #38bdf8); }
+    .sig-group { cursor: pointer; transition: filter 0.15s ease; }
+    .sig-group:hover { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9)); }
+    .pt-line { cursor: pointer; transition: stroke 0.2s ease; }
+    .svg-scroll::-webkit-scrollbar { height: 7px; }
+    .svg-scroll::-webkit-scrollbar-track { background: #0b121c; border-radius: 9999px; }
+    .svg-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
   </style>
 </head>
-<body class="sim-active min-h-screen flex flex-col justify-between">
+<body class="min-h-screen flex flex-col gap-2">
 
-  <!-- TOP HEADER BAR -->
-  <header class="vdu-header px-3 py-2 flex flex-col md:flex-row md:flex-wrap items-center justify-between gap-2 text-white">
-    <div class="flex items-center justify-between w-full md:w-auto gap-4">
-      <div class="leading-tight">
-        <div class="text-base sm:text-lg font-extrabold tracking-widest text-white drop-shadow">HITACHI</div>
-        <div class="text-[9px] sm:text-[10px] tracking-wider text-sky-200 -mt-1">Inspire the Next</div>
-      </div>
-      <div class="vdu-box bg-[#0a192f]/90 px-2.5 py-1 text-[10px] sm:text-xs vdu-font leading-tight">
-        <div>DATE: <span id="live-date" class="text-cyan-300 font-bold">--/--/----</span></div>
-        <div>TIME: <span id="live-time" class="text-cyan-300 font-bold">-- : -- : --</span></div>
-      </div>
-    </div>
-
-    <div class="text-center leading-tight flex items-center justify-center gap-3 w-full md:w-auto">
-      <span class="hidden sm:inline text-cyan-300 font-bold text-xs">← UP</span>
+  <!-- TOP STATUS BAR -->
+  <header class="vdu-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></div>
       <div>
-        <div class="text-[11px] font-bold tracking-[0.2em] text-purple-200">S R</div>
-        <div class="text-base sm:text-lg font-extrabold tracking-widest text-white drop-shadow">KARUNGUZHI</div>
-        <div class="text-[9px] sm:text-[10px] font-semibold tracking-wider text-sky-100">
-          CHENNAI DIVISION &nbsp;|&nbsp; CLASS B, STANDARD III
-        </div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-cyan-300 leading-tight">
+          KARUNGUZHI (KGZ) • ELECTRONIC INTERLOCKING VDU
+        </h1>
+        <p class="text-[10px] sm:text-xs text-slate-400 mono">SOUTHERN RAILWAY • CHENGALPATTU JN. ↔ VILLUPURAM JN.</p>
       </div>
-      <span class="hidden sm:inline text-cyan-300 font-bold text-xs">DOWN →</span>
     </div>
-
-    <div class="flex flex-col items-center md:items-end gap-1.5 w-full md:w-auto">
-      <div class="text-right hidden md:block leading-tight">
-        <div class="text-[10px] font-bold tracking-wider text-sky-100">REF SIP NO-M/KGZ-IBP/1/P/Alt-1</div>
-        <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[9px] font-bold">
-          <span>R</span><span class="led led-sm led-red"></span>
-          <span>G</span><span class="led led-sm led-green"></span>
-          <span>B</span><span class="led led-sm led-blue"></span>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-1.5 bg-black/60 border border-cyan-400/50 rounded px-2 py-1.5 w-full md:w-auto">
-        <button id="sim-toggle" class="flex items-center gap-1 text-[10px] font-bold text-cyan-300 hover:text-white">
-          <span id="sim-led" class="led led-sm led-green"></span>
-          <span>SIM: <span id="sim-status">ON</span></span>
-        </button>
-        <span class="text-slate-600">|</span>
-        <button id="interlock-toggle" class="flex items-center gap-1 text-[10px] font-bold text-emerald-300 hover:text-white">
-          <span id="interlock-led" class="led led-sm led-green"></span>
-          <span>INTERLOCK: <span id="interlock-status">ON</span></span>
-        </button>
-        <button id="pt-fail-toggle" onclick="togglePointFailMode()" class="vdu-btn flex items-center gap-1 text-[10px] font-bold border-slate-500 text-slate-200">
-          <span id="pt-fail-led" class="led led-sm"></span>
-          <span id="pt-fail-status">PT FAIL: OFF</span>
-        </button>
-        <button id="open-route-drawer-btn" class="vdu-btn bg-sky-950/80 border-sky-400/80 text-sky-200 font-bold flex items-center gap-1">
-          <span>ROUTE &amp; SIGNAL</span>
-          <span id="route-active-badge" class="bg-slate-600 text-white px-1.5 rounded-full text-[9px] leading-tight">0</span>
-        </button>
-        <button id="open-fault-drawer-btn" class="vdu-btn bg-red-950/80 border-red-500/70 text-red-200 font-bold flex items-center gap-1">
-          <span>TRACK UP / DOWN</span>
-          <span id="fault-count-badge" class="bg-red-600 text-white px-1.5 rounded-full text-[9px] leading-tight">0</span>
-        </button>
-        <button id="reset-yard-btn" class="vdu-btn">RESET ALL</button>
-      </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="openTrackDrawer()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-cyan-500/40 text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+        TRACK UP / DOWN <span id="track-fault-badge" class="px-1.5 py-0.5 rounded bg-rose-600/80 text-white text-[10px] mono">0</span>
+      </button>
+      <button onclick="resetAll()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">
+        RESET ALL
+      </button>
+      <div class="px-2.5 py-1 rounded-lg bg-black/60 border border-slate-700 mono text-xs font-bold text-amber-300" id="ist-clock">--:--:-- IST</div>
     </div>
   </header>
 
-  <!-- MAIN VDU CONTENT -->
-  <main class="flex-1 p-2 sm:p-2.5 flex flex-col gap-2 max-w-[1600px] w-full mx-auto">
-
-    <!-- QUICK ACTIONS BAR -->
-    <div class="vdu-box px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[9px] sm:text-[10px]">
-      <div class="flex flex-wrap items-center gap-1.5">
-        <span class="font-bold text-cyan-300 tracking-wider">QUICK:</span>
-        <button onclick="openDrawer('route-drawer')" class="vdu-btn border-sky-400/70 text-sky-200 font-bold">⇄ SET ROUTE</button>
-        <button onclick="cancelAllRoutes()" class="vdu-btn border-amber-500/70 text-amber-200 font-bold">✕ RELEASE ROUTES</button>
-        <button onclick="openDrawer('route-drawer')" class="vdu-btn border-emerald-500/70 text-emerald-200 font-bold">🚦 SIGNALS</button>
-        <button onclick="openDrawer('fault-drawer')" class="vdu-btn border-red-500/70 text-red-200 font-bold">⇅ TRACK UP / DOWN</button>
-        <button id="quick-pt-fail-btn" onclick="togglePointFailMode()" class="vdu-btn border-slate-500 text-slate-200 font-bold">⚡ PT FAIL: OFF</button>
+  <!-- UPPER INDICATIONS ROW -->
+  <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2">
+    <div class="vdu-panel rounded-xl p-2 flex flex-col justify-between">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-1">Route Release</div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-300 font-semibold">60 SEC</span>
+        <div id="led-rr-60" class="led"></div>
       </div>
-      <div class="flex items-center gap-3 vdu-font">
-        <span>ROUTES: <strong id="quick-route-count" class="text-amber-300">0</strong></span>
-        <span>LOCKED PTS: <strong id="quick-locked-pts" class="text-amber-300">NONE</strong></span>
-        <span>DOWN: <strong id="quick-down-count" class="text-red-400">0</strong></span>
+      <div class="flex items-center justify-between text-xs mt-1">
+        <span class="text-slate-300 font-semibold">120 SEC</span>
+        <div id="led-rr-120" class="led"></div>
       </div>
     </div>
-
-    <!-- TOP ROW: EXACT 10 STATUS & CONTROL PANELS -->
-    <section class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5 text-[8.5px]">
-      <!-- 1. Relay Room Door Status -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between items-center text-center">
-        <div class="font-bold text-cyan-200 leading-tight mb-1">RELAY ROOM DOOR STATUS</div>
-        <div class="flex items-center justify-around w-full interactive" id="door-status-box">
-          <div class="flex flex-col items-center gap-0.5"><span>OPEN</span><span id="led-door-open" class="led led-sm"></span></div>
-          <div class="flex flex-col items-center gap-0.5"><span>CLOSE</span><span id="led-door-close" class="led led-sm led-green"></span></div>
-        </div>
+    <div class="vdu-panel rounded-xl p-2 flex flex-col justify-between">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-1">Relay / SM Room</div>
+      <div class="grid grid-cols-2 gap-1 text-[11px]">
+        <div class="flex items-center justify-between"><span class="text-slate-300">R-E1</span><div class="led led-green"></div></div>
+        <div class="flex items-center justify-between"><span class="text-slate-300">S-E1</span><div class="led led-green"></div></div>
+        <div class="flex items-center justify-between"><span class="text-slate-300">R-E2</span><div class="led led-green"></div></div>
+        <div class="flex items-center justify-between"><span class="text-slate-300">S-DL</span><div class="led led-green"></div></div>
       </div>
-
-      <!-- 2. Calling On Initiation -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between items-center text-center">
-        <div class="font-bold text-cyan-200 leading-tight mb-1">CALLING ON INITIATION</div>
-        <div class="flex items-center justify-around w-full">
-          <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleLed('led-co-1b','led-yellow','Calling On 1B')"><span>1B</span><span id="led-co-1b" class="led led-sm"></span></div>
-          <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleLed('led-co-32b','led-yellow','Calling On 32B')"><span>32B</span><span id="led-co-32b" class="led led-sm"></span></div>
-        </div>
-        <div class="text-[7px] text-slate-400">(60 SEC)</div>
+    </div>
+    <div class="vdu-panel rounded-xl p-2 flex flex-col justify-center gap-1.5">
+      <button onclick="showToast('G11.HPR Acknowledged', 'info')" class="w-full px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 flex items-center justify-between">
+        <span>G11.HPR</span><span class="led"></span>
+      </button>
+      <button onclick="showToast('MSDAC Acknowledged', 'success')" class="w-full px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200 flex items-center justify-between">
+        <span>MSDAC ACK</span><span class="led"></span>
+      </button>
+    </div>
+    <div class="vdu-panel rounded-xl p-2">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-1">DN Side MSDAC</div>
+      <div class="grid grid-cols-3 gap-1 text-center text-[10px] text-slate-400 font-semibold">
+        <div>OV</div><div>8/7</div><div>KGZ</div>
+        <div class="flex justify-center"><div class="led led-green"></div></div>
+        <div class="flex justify-center"><div class="led led-green"></div></div>
+        <div class="flex justify-center"><div class="led led-green"></div></div>
       </div>
-
-      <!-- 3. 1B Calling On ERR (120s) -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between items-center text-center">
-        <div class="font-bold text-amber-300 leading-tight mb-1">1B CALLING ON ERR (120s)</div>
-        <div class="flex items-center justify-around w-full">
-          <button onclick="startEmergencyTimer('co1b')" class="vdu-btn text-[8px] border-amber-500/70 text-amber-200">BTN</button>
-          <div class="flex flex-col items-center">
-            <span id="led-err-co1b" class="led led-sm"></span>
-            <span id="timer-err-co1b" class="vdu-font text-[9px] font-bold text-amber-300">000s</span>
-          </div>
-        </div>
+    </div>
+    <div class="vdu-panel rounded-xl p-2 col-span-2 sm:col-span-4 lg:col-span-1">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-1">Point Groups</div>
+      <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] mono">
+        <div class="flex justify-between"><span>G1: 50</span><span class="text-emerald-400 font-bold">FREE</span></div>
+        <div class="flex justify-between"><span>G2: 51,62</span><span class="text-emerald-400 font-bold">FREE</span></div>
+        <div class="flex justify-between"><span>G3: 53,64</span><span class="text-emerald-400 font-bold">FREE</span></div>
+        <div class="flex justify-between"><span>G4: 65</span><span class="text-emerald-400 font-bold">FREE</span></div>
       </div>
+    </div>
+  </section>
 
-      <!-- 4. Emer. Route Release Left (120s) -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between items-center text-center">
-        <div class="font-bold text-amber-300 leading-tight mb-1">EMER. ROUTE REL. LEFT (120s)</div>
-        <div class="flex items-center justify-around w-full">
-          <button onclick="startEmergencyTimer('left')" class="vdu-btn text-[8px] border-amber-500/70 text-amber-200">BTN</button>
-          <div class="flex flex-col items-center">
-            <span id="led-err-left" class="led led-sm"></span>
-            <span id="timer-err-left" class="vdu-font text-[9px] font-bold text-amber-300">000s</span>
-          </div>
-        </div>
-      </div>
+  <!-- MAIN INTERACTIVE YARD LAYOUT SVG -->
+  <section class="vdu-panel rounded-xl p-2.5 flex flex-col gap-1.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <span class="text-xs sm:text-sm font-extrabold text-cyan-300 tracking-wider">◄ CHENGALPATTU JN.</span>
+      <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/50 text-amber-300 text-[10px] sm:text-xs font-bold">
+        ← Swipe track layout left/right →
+      </span>
+      <span class="text-xs sm:text-sm font-extrabold text-cyan-300 tracking-wider">VILLUPURAM JN. ►</span>
+    </div>
 
-      <!-- 5. Emer. Route Release Right (120s) -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between items-center text-center">
-        <div class="font-bold text-amber-300 leading-tight mb-1">EMER. ROUTE REL. RIGHT (120s)</div>
-        <div class="flex items-center justify-around w-full">
-          <button onclick="startEmergencyTimer('right')" class="vdu-btn text-[8px] border-amber-500/70 text-amber-200">BTN</button>
-          <div class="flex flex-col items-center">
-            <span id="led-err-right" class="led led-sm"></span>
-            <span id="timer-err-right" class="vdu-font text-[9px] font-bold text-amber-300">000s</span>
-          </div>
-        </div>
-      </div>
+    <div class="svg-scroll overflow-x-auto rounded-lg bg-[#05080d] border border-slate-800">
+      <svg id="yard-svg" viewBox="-260 0 2020 340" class="w-full min-w-[1400px] h-auto block">
+        <defs>
+          <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+            <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#0f1b2a" stroke-width="0.7" />
+          </pattern>
+        </defs>
+        <rect x="-260" y="0" width="2020" height="340" fill="url(#grid)" />
 
-      <!-- 6. Route Release -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between text-center">
-        <div class="font-bold text-cyan-200 mb-1">ROUTE RELEASE</div>
-        <div class="flex flex-col gap-1 w-full px-1">
-          <div class="flex justify-between items-center interactive" onclick="toggleLed('led-rr-60','led-yellow','Route Release 60 SEC')"><span>60 SEC</span><span id="led-rr-60" class="led led-sm"></span></div>
-          <div class="flex justify-between items-center interactive" onclick="toggleLed('led-rr-120','led-yellow','Route Release 120 SEC')"><span>120 SEC</span><span id="led-rr-120" class="led led-sm"></span></div>
-        </div>
-      </div>
+        <!-- PLATFORM BORDERS (centered on 0.75x station roads: 485..785) -->
+        <rect x="485" y="47" width="300" height="10" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" rx="2" />
+        <text x="635" y="55" fill="#7dd3fc" font-size="8" font-weight="700" text-anchor="middle">H.L. PLATFORM (420M) (18B)</text>
 
-      <!-- 7. Relay RM & SM RM Links -->
-      <div class="vdu-box p-1.5 grid grid-cols-2 gap-1 text-[7.5px]">
-        <div class="border-r border-slate-700 pr-1">
-          <div class="font-bold text-cyan-200 text-center mb-0.5">RELAY RM</div>
-          <div class="flex justify-between items-center"><span>E1</span><span class="led led-sm led-green interactive" onclick="toggleLedEl(this,'led-green','Relay E1 Link')"></span></div>
-          <div class="flex justify-between items-center"><span>E2</span><span class="led led-sm led-green interactive" onclick="toggleLedEl(this,'led-green','Relay E2 Link')"></span></div>
-          <div class="flex justify-between items-center"><span>DL</span><span class="led led-sm led-green interactive" onclick="toggleLedEl(this,'led-green','Relay DL Link')"></span></div>
-        </div>
-        <div class="pl-0.5">
-          <div class="font-bold text-cyan-200 text-center mb-0.5">SM RM</div>
-          <div class="flex justify-between items-center"><span>E1</span><span class="led led-sm led-green interactive" onclick="toggleLedEl(this,'led-green','SM E1 Link')"></span></div>
-          <div class="flex justify-between items-center"><span>E2</span><span class="led led-sm led-green interactive" onclick="toggleLedEl(this,'led-green','SM E2 Link')"></span></div>
-        </div>
-      </div>
+        <rect x="485" y="294" width="300" height="10" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 3" rx="2" />
+        <text x="635" y="302" fill="#7dd3fc" font-size="8" font-weight="700" text-anchor="middle">H.L. PLATFORM (420M) (18B)</text>
 
-      <!-- 8. G11.HPR & DNIBP_KGZ MSDAC ACK -->
-      <div class="vdu-box p-1.5 flex flex-col justify-around items-center gap-1 text-center">
-        <button onclick="togglePanelBtn('btn-g11hpr','led-g11hpr','G11.HPR')" id="btn-g11hpr" class="vdu-btn w-full flex items-center justify-between gap-1 text-[7.5px] font-bold">
-          <span>G11.HPR</span><span id="led-g11hpr" class="led led-sm"></span>
-        </button>
-        <button onclick="togglePanelBtn('btn-dnibpack','led-dnibpack','DNIBP_KGZ MSDAC ACK')" id="btn-dnibpack" class="vdu-btn w-full flex items-center justify-between gap-1 text-[7px] font-bold">
-          <span>MSDAC ACK</span><span id="led-dnibpack" class="led led-sm"></span>
-        </button>
-      </div>
+        <!-- ROAD LABELS -->
+        <text x="635" y="96" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">ROAD-4 (DOWN LOOP)</text>
+        <text x="635" y="146" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">ROAD-3 (DOWN MAIN →)</text>
+        <text x="635" y="241" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">ROAD-2 (← UP MAIN)</text>
+        <text x="635" y="291" fill="#38bdf8" font-size="8.5" font-weight="700" text-anchor="middle">ROAD-1 (UP LOOP)</text>
 
-      <!-- 9. Down Side MSDAC Indications -->
-      <div class="vdu-box p-1.5 flex flex-col justify-between text-[7px]">
-        <div class="font-bold text-cyan-200 text-center mb-0.5">DN SIDE MSDAC</div>
-        <div class="grid grid-cols-4 gap-y-0.5 text-center items-center">
-          <span class="text-left text-slate-400"></span><span>OV</span><span>8/7</span><span>KGZ</span>
-          <span class="text-left text-slate-300">CLR</span>
-          <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'OV/DNIBP')"></span>
-          <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'8/7AC')"></span>
-          <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'DNIBP/KGZ')"></span>
-          <span class="text-left text-slate-300">PREP</span>
-          <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','OV PREP')"></span>
-          <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','8/7 PREP')"></span>
-          <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','KGZ PREP')"></span>
-        </div>
-      </div>
+        <!-- ======================================================= -->
+        <!-- TRACK CIRCUITS (WITH 2PX HAIRLINE INSULATED GAPS)       -->
+        <!-- ======================================================= -->
 
-      <!-- 10. Crank Handle Table -->
-      <div class="vdu-box p-1 text-[7.5px] flex flex-col justify-between">
-        <div class="grid grid-cols-4 font-bold text-cyan-200 text-center border-b border-slate-700 pb-0.5 mb-0.5">
-          <span>GRP</span><span>PTS</span><span>FREE</span><span>LOCK</span>
-        </div>
-        <div id="crank-handle-rows" class="flex flex-col gap-0.5 text-center"></div>
-      </div>
-    </section>
+        <!-- ROAD-4 (DOWN LOOP, y=75) -->
+        <line id="trk-53AT" class="track-line" x1="340" y1="75" x2="483" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('53AT')" />
+        <text x="411" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">53AT</text>
 
-    <!-- CENTER INTERACTIVE SVG TRACK YARD -->
-    <section class="vdu-box p-2 relative">
-      <div class="flex flex-wrap justify-between items-center gap-1 text-[10px] sm:text-xs font-bold tracking-widest mb-1 px-1">
-        <span class="text-cyan-300">◄ CHENGALPATTU JN.</span>
-        <span class="text-amber-300 bg-amber-950/60 border border-amber-500/50 rounded px-2 py-0.5 text-[9px] tracking-normal md:hidden">← Swipe track layout left/right →</span>
-        <span class="text-slate-400 text-[9px] hidden md:inline">CLICK TRACK (NORMAL/RED/YELLOW), POINT (4s TRANSIT) OR SIGNAL (NORMAL/REVERSE)</span>
-        <span class="text-cyan-300">VILLUPURAM JN. ►</span>
-      </div>
+        <line id="trk-04T" class="track-line" x1="485" y1="75" x2="634" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('04T')" />
+        <text x="560" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">04T</text>
 
-      <div id="yard-svg-wrapper" class="w-full overflow-x-auto rounded border border-slate-800 bg-[#05070c]">
-        <svg id="yard-svg" viewBox="0 0 1240 340" class="w-full h-auto min-w-[780px] block bg-[#05070c]">
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0f172a" stroke-width="0.6"/>
-            </pattern>
-          </defs>
-          <rect width="1240" height="340" fill="url(#grid)" />
+        <line id="trk-04AT" class="track-line" x1="636" y1="75" x2="785" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('04AT')" />
+        <text x="710" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">04AT</text>
 
-          <!-- Platform indicators -->
-          <rect x="360" y="34" width="500" height="12" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 2" />
-          <text x="610" y="43" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">H.L. PLATFORM (420M) (18B)</text>
+        <line id="trk-64AT" class="track-line" x1="787" y1="75" x2="940" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('64AT')" />
+        <text x="863" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">64AT</text>
 
-          <rect x="360" y="298" width="500" height="12" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 2" />
-          <text x="610" y="307" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">H.L. PLATFORM (420M) (18B)</text>
+        <!-- ROAD-3 (DOWN MAIN, y=125) -->
+        <line id="trk-DN-APP" class="track-line" x1="-250" y1="125" x2="86" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('DN-APP')" />
+        <text x="-82" y="118" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">DN APP</text>
 
-          <!-- ===== ROAD-4 (Down Loop, Y = 75) ===== -->
-          <g>
-            <line id="trk-53AT" data-name="53AT" x1="280" y1="75" x2="430" y2="75" class="track-seg track-clear" />
-            <line id="trk-04AT" data-name="04AT" x1="435" y1="75" x2="830" y2="75" class="track-seg track-clear" />
-            <line id="trk-64AT" data-name="64AT" x1="835" y1="75" x2="965" y2="75" class="track-seg track-clear" />
-            <text x="355" y="66" fill="#94a3b8" font-size="9" text-anchor="middle">53AT</text>
-            <text x="630" y="66" fill="#e2e8f0" font-size="10" text-anchor="middle" font-weight="bold">04AT (CSL-707.30m)</text>
-            <text x="900" y="66" fill="#94a3b8" font-size="9" text-anchor="middle">64AT</text>
-            <text x="630" y="90" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">ROAD-4 (DOWN LOOP)</text>
-          </g>
+        <line id="trk-C1T" class="track-line" x1="88" y1="125" x2="124" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('C1T')" />
+        <text x="106" y="118" fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="middle">C1T</text>
 
-          <!-- ===== ROAD-3 (Down Main, Y = 125) ===== -->
-          <g>
-            <line id="trk-DN-APP" data-name="DN-APP" x1="15" y1="125" x2="255" y2="125" class="track-seg track-clear" />
-            <line id="trk-53BT" data-name="53BT" x1="260" y1="125" x2="440" y2="125" class="track-seg track-clear" />
-            <line id="trk-03AT" data-name="03AT" x1="445" y1="125" x2="810" y2="125" class="track-seg track-clear" />
-            <line id="trk-64BT" data-name="64BT" x1="815" y1="125" x2="925" y2="125" class="track-seg track-clear" />
-            <line id="trk-65BT" data-name="65BT" x1="930" y1="125" x2="1040" y2="125" class="track-seg track-clear" />
-            <line id="trk-DN-EXIT" data-name="DN-EXIT" x1="1045" y1="125" x2="1225" y2="125" class="track-seg track-clear" />
-            <text x="135" y="116" fill="#94a3b8" font-size="9" text-anchor="middle">DN APP</text>
-            <text x="350" y="116" fill="#94a3b8" font-size="9" text-anchor="middle">53BT</text>
-            <text x="625" y="116" fill="#e2e8f0" font-size="10" text-anchor="middle" font-weight="bold">03AT (CSL-715.50m)</text>
-            <text x="870" y="116" fill="#94a3b8" font-size="9" text-anchor="middle">64BT</text>
-            <text x="985" y="116" fill="#94a3b8" font-size="9" text-anchor="middle">65BT</text>
-            <text x="625" y="140" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">ROAD-3 (DOWN MAIN →)</text>
-          </g>
+        <line id="trk-1T" class="track-line" x1="126" y1="125" x2="168" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('1T')" />
+        <text x="147" y="118" fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="middle">1T</text>
 
-          <!-- ===== ROAD-2 (Up Main, Y = 220) ===== -->
-          <g>
-            <line id="trk-UP-EXIT" data-name="UP-EXIT" x1="15" y1="220" x2="255" y2="220" class="track-seg track-clear" />
-            <line id="trk-51BT" data-name="51BT" x1="260" y1="220" x2="440" y2="220" class="track-seg track-clear" />
-            <line id="trk-02AT" data-name="02AT" x1="445" y1="220" x2="770" y2="220" class="track-seg track-clear" />
-            <line id="trk-62BT" data-name="62BT" x1="775" y1="220" x2="885" y2="220" class="track-seg track-clear" />
-            <line id="trk-65AT" data-name="65AT" x1="890" y1="220" x2="1040" y2="220" class="track-seg track-clear" />
-            <line id="trk-UP-APP" data-name="UP-APP" x1="1045" y1="220" x2="1225" y2="220" class="track-seg track-clear" />
-            <text x="135" y="211" fill="#94a3b8" font-size="9" text-anchor="middle">← UP EXIT</text>
-            <text x="350" y="211" fill="#94a3b8" font-size="9" text-anchor="middle">51BT</text>
-            <text x="605" y="211" fill="#e2e8f0" font-size="10" text-anchor="middle" font-weight="bold">02AT (CSL-726.30m)</text>
-            <text x="830" y="211" fill="#94a3b8" font-size="9" text-anchor="middle">62BT</text>
-            <text x="965" y="211" fill="#94a3b8" font-size="9" text-anchor="middle">65AT</text>
-            <text x="1135" y="211" fill="#94a3b8" font-size="9" text-anchor="middle">UP APP</text>
-            <text x="605" y="235" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">ROAD-2 (← UP MAIN)</text>
-          </g>
+        <line id="trk-1AT" class="track-line" x1="170" y1="125" x2="213" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('1AT')" />
+        <text x="191" y="118" fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="middle">1AT</text>
 
-          <!-- ===== ROAD-1 (Up Loop, Y = 280) ===== -->
-          <g>
-            <line id="trk-51AT" data-name="51AT" x1="280" y1="280" x2="430" y2="280" class="track-seg track-clear" />
-            <line id="trk-01AT" data-name="01AT" x1="435" y1="280" x2="620" y2="280" class="track-seg track-clear" />
-            <line id="trk-01T" data-name="01T" x1="625" y1="280" x2="770" y2="280" class="track-seg track-clear" />
-            <line id="trk-62AT" data-name="62AT" x1="775" y1="280" x2="950" y2="280" class="track-seg track-clear" />
-            <text x="355" y="271" fill="#94a3b8" font-size="9" text-anchor="middle">51AT</text>
-            <text x="525" y="271" fill="#e2e8f0" font-size="10" text-anchor="middle" font-weight="bold">01AT (CSL-716.20m)</text>
-            <text x="695" y="271" fill="#e2e8f0" font-size="9" text-anchor="middle">01T</text>
-            <text x="860" y="271" fill="#94a3b8" font-size="9" text-anchor="middle">62AT</text>
-            <text x="605" y="294" fill="#7dd3fc" font-size="9" text-anchor="middle" font-weight="bold">ROAD-1 (UP LOOP)</text>
-          </g>
+        <line id="trk-50BT" class="track-line" x1="215" y1="125" x2="333" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('50BT')" />
+        <text x="274" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">50BT</text>
 
-          <!-- ===== POINT CROSSOVERS ===== -->
-          <g id="crossovers">
-            <!-- WEST END -->
-            <!-- Point 50: connects Road-3 (240,125) to Road-2 (315,220) -->
-            <line id="pt-line-50" x1="240" y1="125" x2="315" y2="220" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(50)" />
-            <text x="260" y="176" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-50">50</text>
+        <line id="trk-53BT" class="track-line" x1="335" y1="125" x2="483" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('53BT')" />
+        <text x="409" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">53BT</text>
 
-            <!-- Point 53: connects Road-3 (360,125) to Road-4 (420,75) -->
-            <line id="pt-line-53" x1="360" y1="125" x2="420" y2="75" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(53)" />
-            <text x="372" y="102" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-53">53</text>
+        <line id="trk-03T" class="track-line" x1="485" y1="125" x2="634" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('03T')" />
+        <text x="560" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">03T</text>
 
-            <!-- Point 51: connects Road-2 (360,220) to Road-1 (420,280) -->
-            <line id="pt-line-51" x1="360" y1="220" x2="420" y2="280" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(51)" />
-            <text x="372" y="255" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-51">51</text>
+        <line id="trk-03AT" class="track-line" x1="636" y1="125" x2="785" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('03AT')" />
+        <text x="710" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">03AT</text>
 
-            <!-- EAST END (CRITICAL EXACT GEOMETRY) -->
-            <!-- Point 64: slopes down-right from ROAD-4 (64AT) into ROAD-3 (64BT) -->
-            <line id="pt-line-64" x1="855" y1="75" x2="915" y2="125" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(64)" />
-            <text x="892" y="96" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-64">64</text>
+        <line id="trk-64BT" class="track-line" x1="787" y1="125" x2="900" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('64BT')" />
+        <text x="843" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">64BT</text>
 
-            <!-- Point 65: connects UP Main Line (ROAD-2 / 65AT) to DOWN Main Line (ROAD-3 / 65BT) -->
-            <line id="pt-line-65" x1="920" y1="220" x2="990" y2="125" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(65)" />
-            <text x="960" y="176" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-65">65</text>
+        <line id="trk-65BT" class="track-line" x1="902" y1="125" x2="1030" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('65BT')" />
+        <text x="966" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">65BT</text>
 
-            <!-- Point 62: connects ROAD-1 (62AT) to ROAD-2 (62BT) -->
-            <line id="pt-line-62" x1="785" y1="280" x2="855" y2="220" stroke="#475569" stroke-width="5" stroke-dasharray="6 4" class="interactive" onclick="cyclePointState(62)" />
-            <text x="826" y="255" fill="#00e676" font-size="10" font-weight="bold" id="pt-lbl-62">62</text>
-          </g>
+        <line id="trk-2T" class="track-line" x1="1032" y1="125" x2="1105" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('2T')" />
+        <text x="1068" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">2T</text>
 
-          <!-- ===== EXACT SIGNALS (Clickable -> Normal/Reverse Modal) ===== -->
-          <g id="signals">
-            <!-- West / Chengalpattu Jn. (DOWN Approach - Exact Aspect Counts) -->
-            <!-- OV7: 2-aspect -->
-            <g class="sig-group" data-sig="OV7" transform="translate(18, 104)">
-              <rect x="-12" y="-6.5" width="24" height="13" rx="6.5" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-5.5" cy="0" r="3.6" fill="#ff2a2a" class="sig-lamp" data-sig="OV7" data-lamp="L1" />
-              <circle cx="5.5" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="OV7" data-lamp="L2" />
-              <circle cx="0" cy="0" r="0" fill="#ff2a2a" class="sig-dot" data-sig="OV7" />
-              <text x="0" y="-9.5" fill="#cbd5e1" font-size="6.5" text-anchor="middle">OV7</text>
-            </g>
+        <line id="trk-8T" class="track-line" x1="1107" y1="125" x2="1180" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8T')" />
+        <text x="1143" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8T</text>
 
-            <!-- G11D: 3-aspect -->
-            <g class="sig-group" data-sig="G11D" transform="translate(52, 104)">
-              <rect x="-17" y="-6.5" width="34" height="13" rx="6.5" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-10" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11D" data-lamp="L1" />
-              <circle cx="0" cy="0" r="3.6" fill="#00e676" class="sig-lamp" data-sig="G11D" data-lamp="L2" />
-              <circle cx="10" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11D" data-lamp="L3" />
-              <circle cx="0" cy="0" r="0" fill="#00e676" class="sig-dot" data-sig="G11D" />
-              <text x="0" y="-9.5" fill="#cbd5e1" font-size="6.5" text-anchor="middle">G11D</text>
-            </g>
+        <line id="trk-8AT" class="track-line" x1="1182" y1="125" x2="1255" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8AT')" />
+        <text x="1218" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8AT</text>
 
-            <!-- G11ID/1D: 3-aspect -->
-            <g class="sig-group" data-sig="G11ID/1D" transform="translate(92, 104)">
-              <rect x="-17" y="-6.5" width="34" height="13" rx="6.5" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-10" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11ID/1D" data-lamp="L1" />
-              <circle cx="0" cy="0" r="3.6" fill="#ffd600" class="sig-lamp" data-sig="G11ID/1D" data-lamp="L2" />
-              <circle cx="10" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11ID/1D" data-lamp="L3" />
-              <circle cx="0" cy="0" r="0" fill="#ffd600" class="sig-dot" data-sig="G11ID/1D" />
-              <text x="0" y="-9.5" fill="#cbd5e1" font-size="6" text-anchor="middle">G11ID/1D</text>
-            </g>
+        <line id="trk-8BT" class="track-line" x1="1257" y1="125" x2="1330" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8BT')" />
+        <text x="1293" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8BT</text>
 
-            <!-- G11: 4-aspect -->
-            <g class="sig-group" data-sig="G11" transform="translate(136, 104)">
-              <rect x="-22" y="-6.5" width="44" height="13" rx="6.5" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-15" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11" data-lamp="L1" />
-              <circle cx="-5" cy="0" r="3.6" fill="#ffd600" class="sig-lamp" data-sig="G11" data-lamp="L2" />
-              <circle cx="5" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11" data-lamp="L3" />
-              <circle cx="15" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="G11" data-lamp="L4" />
-              <circle cx="0" cy="0" r="0" fill="#ffd600" class="sig-dot" data-sig="G11" />
-              <text x="0" y="-9.5" fill="#cbd5e1" font-size="6.5" text-anchor="middle">G11</text>
-            </g>
+        <line id="trk-8CT" class="track-line" x1="1332" y1="125" x2="1405" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8CT')" />
+        <text x="1368" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8CT</text>
 
-            <!-- 1ID: 3-aspect -->
-            <g class="sig-group" data-sig="1ID" transform="translate(178, 104)">
-              <rect x="-17" y="-6.5" width="34" height="13" rx="6.5" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-10" cy="0" r="3.6" fill="#00e676" class="sig-lamp" data-sig="1ID" data-lamp="L1" />
-              <circle cx="0" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="1ID" data-lamp="L2" />
-              <circle cx="10" cy="0" r="3.6" fill="#1e293b" class="sig-lamp" data-sig="1ID" data-lamp="L3" />
-              <circle cx="0" cy="0" r="0" fill="#00e676" class="sig-dot" data-sig="1ID" />
-              <text x="0" y="-9.5" fill="#cbd5e1" font-size="6.5" text-anchor="middle">1ID</text>
-            </g>
+        <!-- ROAD-2 (UP MAIN, y=220) -->
+        <line id="trk-UP-EXIT" class="track-line" x1="-250" y1="220" x2="86" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('UP-EXIT')" />
+        <text x="-82" y="213" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle">← UP EXIT</text>
 
-            <g class="sig-group" data-sig="C1B" transform="translate(206, 106)">
-              <circle cx="0" cy="0" r="4.5" fill="#38bdf8" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="C1B" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6.5" text-anchor="middle">C1B</text>
-            </g>
+        <line id="trk-25T" class="track-line" x1="88" y1="220" x2="172" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25T')" />
+        <text x="130" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25T</text>
 
-            <!-- 1B: DOWN Home Signal (3-Aspect Horizontal Head: R / Y / G) -->
-            <g class="sig-group" data-sig="1B" transform="translate(234, 104)">
-              <circle cx="0" cy="0" r="4" fill="#1e293b" class="sig-lamp" data-sig="KGZ 24D" data-lamp="G" />
-              <circle cx="11" cy="0" r="4" fill="#ffd600" class="sig-lamp" data-sig="KGZ 24D" data-lamp="Y2" />
-              <circle cx="0" cy="0" r="0" fill="#ffea00" class="sig-dot" data-sig="KGZ 24D" />
-              <text x="0" y="-10" fill="#fde047" font-size="7" font-weight="bold" text-anchor="middle">KGZ 24D</text>
-            </g>
+        <line id="trk-31T" class="track-line" x1="174" y1="220" x2="258" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('31T')" />
+        <text x="216" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">31T</text>
 
-            <g class="sig-group" data-sig="KGZ 24ID" transform="translate(136, 203)">
-              <circle cx="0" cy="0" r="5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="KGZ 24ID" />
-              <text x="0" y="-9" fill="#cbd5e1" font-size="6.5" text-anchor="middle">KGZ 24ID</text>
-            </g>
-            <g class="sig-group" data-sig="G12" transform="translate(180, 203)">
-              <circle cx="0" cy="0" r="5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="G12" />
-              <text x="0" y="-9" fill="#cbd5e1" font-size="7" text-anchor="middle">G12</text>
-            </g>
-            <g class="sig-group" data-sig="25/G12D" transform="translate(226, 203)">
-              <circle cx="0" cy="0" r="5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="25/G12D" />
-              <text x="0" y="-9" fill="#cbd5e1" font-size="6.5" text-anchor="middle">25/G12D</text>
-            </g>
+        <line id="trk-50AT" class="track-line" x1="260" y1="220" x2="344" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('50AT')" />
+        <text x="302" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">50AT</text>
 
-            <!-- Yard Starters -->
-            <g class="sig-group" data-sig="4" transform="translate(815, 58)">
-              <circle cx="0" cy="0" r="5.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="4" />
-              <text x="0" y="-9" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">4</text>
-            </g>
-            <g class="sig-group" data-sig="2" transform="translate(795, 108)">
-              <circle cx="0" cy="0" r="5.5" fill="#00e676" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="2" />
-              <text x="0" y="-9" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">2</text>
-            </g>
-            <g class="sig-group" data-sig="31" transform="translate(460, 203)">
-              <circle cx="0" cy="0" r="5.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="31" />
-              <text x="0" y="-9" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">31</text>
-            </g>
-            <g class="sig-group" data-sig="30" transform="translate(490, 203)">
-              <circle cx="0" cy="0" r="5.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="30" />
-              <text x="0" y="-9" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">30</text>
-            </g>
-            <g class="sig-group" data-sig="6" transform="translate(455, 263)">
-              <circle cx="0" cy="0" r="5.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="6" />
-              <text x="0" y="-9" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">6</text>
-            </g>
+        <line id="trk-51BT" class="track-line" x1="346" y1="220" x2="483" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('51BT')" />
+        <text x="414" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">51BT</text>
 
-            <!-- East / Villupuram Jn. -->
-            <g class="sig-group" data-sig="2T" transform="translate(1055, 108)">
-              <circle cx="0" cy="0" r="5" fill="#ffd600" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="2T" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="7" text-anchor="middle">2T</text>
-            </g>
-            <g class="sig-group" data-sig="8/MMK1D" transform="translate(1096, 108)">
-              <circle cx="0" cy="0" r="4.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="8/MMK1D" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6" text-anchor="middle">8/MMK1D</text>
-            </g>
-            <g class="sig-group" data-sig="MMK1D" transform="translate(1140, 108)">
-              <circle cx="0" cy="0" r="4.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="MMK1D" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6.5" text-anchor="middle">MMK1D</text>
-            </g>
-            <g class="sig-group" data-sig="17" transform="translate(1025, 145)">
-              <circle cx="0" cy="0" r="4.5" fill="#ffd600" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="17" />
-              <text x="0" y="-8" fill="#fde047" font-size="7" text-anchor="middle">17</text>
-            </g>
+        <line id="trk-02AT" class="track-line" x1="485" y1="220" x2="634" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('02AT')" />
+        <text x="560" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">02AT</text>
 
-            <!-- 32B: UP Home Signal (3-Aspect Horizontal Head: R / Y / G) -->
-            <g class="sig-group" data-sig="32B" transform="translate(1062, 203)">
-              <rect x="-18" y="-7" width="36" height="14" rx="7" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-11" cy="0" r="4" fill="#1e293b" class="sig-lamp" data-sig="32B" data-lamp="R" />
-              <circle cx="0" cy="0" r="4" fill="#1e293b" class="sig-lamp" data-sig="32B" data-lamp="Y" />
-              <circle cx="11" cy="0" r="4" fill="#00e676" class="sig-lamp" data-sig="32B" data-lamp="G" />
-              <circle cx="0" cy="0" r="0" fill="#00e676" class="sig-dot" data-sig="32B" />
-              <text x="0" y="-10" fill="#ffffff" font-size="7.5" font-weight="bold" text-anchor="middle">32B</text>
-            </g>
+        <line id="trk-02T" class="track-line" x1="636" y1="220" x2="785" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('02T')" />
+        <text x="710" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">02T</text>
 
-            <!-- 32A: UP Home Signal (3-Aspect Horizontal Head: R / Y / G) -->
-            <g class="sig-group" data-sig="32A" transform="translate(1106, 203)">
-              <rect x="-18" y="-7" width="36" height="14" rx="7" fill="#0b1220" stroke="#94a3b8" stroke-width="1" />
-              <circle cx="-11" cy="0" r="4" fill="#ff2a2a" class="sig-lamp" data-sig="32A" data-lamp="R" />
-              <circle cx="0" cy="0" r="4" fill="#1e293b" class="sig-lamp" data-sig="32A" data-lamp="Y" />
-              <circle cx="11" cy="0" r="4" fill="#1e293b" class="sig-lamp" data-sig="32A" data-lamp="G" />
-              <circle cx="0" cy="0" r="0" fill="#ff2a2a" class="sig-dot" data-sig="32A" />
-              <text x="0" y="-10" fill="#cbd5e1" font-size="7.5" font-weight="bold" text-anchor="middle">32A</text>
-            </g>
+        <line id="trk-62BT" class="track-line" x1="787" y1="220" x2="900" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('62BT')" />
+        <text x="843" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">62BT</text>
 
-            <g class="sig-group" data-sig="C32B" transform="translate(1144, 203)">
-              <circle cx="0" cy="0" r="4.5" fill="#38bdf8" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="C32B" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6.5" text-anchor="middle">C32B</text>
-            </g>
-            <g class="sig-group" data-sig="32ID" transform="translate(1176, 203)">
-              <circle cx="0" cy="0" r="4.5" fill="#ffd600" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="32ID" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6" text-anchor="middle">32ID</text>
-            </g>
-            <g class="sig-group" data-sig="KGZ_302" transform="translate(1210, 203)">
-              <circle cx="0" cy="0" r="4.5" fill="#ff2a2a" stroke="#e2e8f0" stroke-width="1" class="sig-dot" data-sig="KGZ_302" />
-              <text x="0" y="-8" fill="#cbd5e1" font-size="6" text-anchor="middle">KGZ_302</text>
-            </g>
-          </g>
-        </svg>
-      </div>
-    </section>
+        <line id="trk-65AT" class="track-line" x1="902" y1="220" x2="1030" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('65AT')" />
+        <text x="966" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">65AT</text>
 
-    <!-- BOTTOM CONTROL PANELS -->
-    <section class="grid grid-cols-1 md:grid-cols-12 gap-2 text-[8.5px]">
+        <line id="trk-32T" class="track-line" x1="1032" y1="220" x2="1115" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('32T')" />
+        <text x="1073" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">32T</text>
 
-      <!-- Bottom Left: UP Side MSDAC + Exact Aux Buttons -->
-      <div class="vdu-box p-2 md:col-span-4 flex flex-col gap-2">
+        <line id="trk-C32T" class="track-line" x1="1117" y1="220" x2="1200" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('C32T')" />
+        <text x="1158" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">C32T</text>
+
+        <line id="trk-25CT" class="track-line" x1="1202" y1="220" x2="1285" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25CT')" />
+        <text x="1243" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25CT</text>
+
+        <line id="trk-25BT" class="track-line" x1="1287" y1="220" x2="1370" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25BT')" />
+        <text x="1328" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25BT</text>
+
+        <line id="trk-25AT-E" class="track-line" x1="1372" y1="220" x2="1455" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25AT-E')" />
+        <text x="1413" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25AT</text>
+
+        <line id="trk-25T-E" class="track-line" x1="1457" y1="220" x2="1540" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25T-E')" />
+        <text x="1498" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25T</text>
+
+        <line id="trk-UP-APP-E" class="track-line" x1="1542" y1="220" x2="1730" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('UP-APP-E')" />
+
+        <!-- ROAD-1 (UP LOOP, y=280) -->
+        <line id="trk-51AT" class="track-line" x1="340" y1="280" x2="483" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('51AT')" />
+        <text x="411" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">51AT</text>
+
+        <line id="trk-01AT" class="track-line" x1="485" y1="280" x2="634" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('01AT')" />
+        <text x="560" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">01AT</text>
+
+        <line id="trk-01T" class="track-line" x1="636" y1="280" x2="785" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('01T')" />
+        <text x="710" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">01T</text>
+
+        <line id="trk-62AT" class="track-line" x1="787" y1="280" x2="940" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('62AT')" />
+        <text x="863" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">62AT</text>
+
+        <!-- ======================================================= -->
+        <!-- POINT CROSSOVERS (50, 51, 53, 62, 64, 65)               -->
+        <!-- ======================================================= -->
+        <g onclick="cyclePointState('50')">
+          <line id="pt-line-50" class="pt-line" x1="255" y1="125" x2="325" y2="220" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-50" x="275" y="176" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">50</text>
+        </g>
+        <g onclick="cyclePointState('51')">
+          <line id="pt-line-51" class="pt-line" x1="370" y1="220" x2="460" y2="280" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-51" x="395" y="256" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">51</text>
+        </g>
+        <g onclick="cyclePointState('53')">
+          <line id="pt-line-53" class="pt-line" x1="375" y1="125" x2="445" y2="75" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-53" x="392" y="96" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">53</text>
+        </g>
+        <g onclick="cyclePointState('62')">
+          <line id="pt-line-62" class="pt-line" x1="825" y1="280" x2="885" y2="220" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-62" x="868" y="258" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">62</text>
+        </g>
+        <g onclick="cyclePointState('64')">
+          <line id="pt-line-64" class="pt-line" x1="815" y1="75" x2="885" y2="125" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-64" x="862" y="96" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">64</text>
+        </g>
+        <g onclick="cyclePointState('65')">
+          <line id="pt-line-65" class="pt-line" x1="935" y1="220" x2="995" y2="125" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="6 4" />
+          <text id="pt-lbl-65" x="978" y="176" fill="#4ade80" font-size="8.5" font-weight="800" text-anchor="middle">65</text>
+        </g>
+
+        <!-- ======================================================= -->
+        <!-- INTERACTIVE LC GATE (x=16, between G11/1ID & KGZ24D/G12)-->
+        <!-- ======================================================= -->
+        <g id="lc-gate" transform="translate(16, 0)" style="cursor:pointer;" onclick="toggleLcGate()">
+          <line x1="-8" y1="90" x2="-8" y2="255" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line x1="8" y1="90" x2="8" y2="255" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" />
+          <line id="lc-boom-top" x1="-10" y1="117" x2="10" y2="117" stroke="#ef4444" stroke-width="3" />
+          <line id="lc-boom-bot" x1="-10" y1="228" x2="10" y2="228" stroke="#ef4444" stroke-width="3" />
+          <rect id="lc-badge-bg" x="-22" y="159" width="44" height="27" rx="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.4" />
+          <text x="0" y="170" fill="#e2e8f0" font-size="6.2" font-weight="800" text-anchor="middle">LC GATE</text>
+          <text id="lc-status-txt" x="0" y="181" fill="#fca5a5" font-size="6.5" font-weight="800" text-anchor="middle">CLOSED</text>
+        </g>
+
+        <!-- ======================================================= -->
+        <!-- SIGNALS (SIDE POLES / MASTS: DN = LEFT, UP = RIGHT)     -->
+        <!-- ======================================================= -->
+
+        <!-- DOWN LINE APPROACH SIGNALS (Left of 1A) -->
+        <!-- G11D/1D: 3-aspect (Yellow - Green - Yellow, NO Red) -->
+        <g id="sig-G11D1D" class="sig-group" transform="translate(-100, 105)" onclick="openSignalModal('G11D/1D')">
+          <line x1="-19" y1="0" x2="-27" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-27" y1="-5" x2="-27" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-G11D1D-l1" cx="-10" cy="0" r="3.8" fill="#facc15" />
+          <circle id="sig-G11D1D-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-G11D1D-l3" cx="10" cy="0" r="3.8" fill="#facc15" />
+          <text x="0" y="-9.5" fill="#facc15" font-size="7.2" font-weight="800" text-anchor="middle">G11D/1D</text>
+        </g>
+
+        <!-- G11: 4-aspect (Red - Yellow - Green - Yellow) -->
+        <g id="sig-G11" class="sig-group" transform="translate(-22, 105)" onclick="openSignalModal('G11')">
+          <line x1="-24" y1="0" x2="-32" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-32" y1="-5" x2="-32" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-24" y="-6.5" width="48" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-G11-l1" cx="-15" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-G11-l2" cx="-5" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-G11-l3" cx="5" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-G11-l4" cx="15" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="-9.5" fill="#38bdf8" font-size="7.5" font-weight="800" text-anchor="middle">G11</text>
+        </g>
+
+        <!-- 1ID: 2-aspect (Yellow - Green, NO Red) -->
+        <g id="sig-1ID" class="sig-group" transform="translate(50, 105)" onclick="openSignalModal('1ID')">
+          <line x1="-13" y1="0" x2="-21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-21" y1="-5" x2="-21" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-13" y="-6.5" width="26" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-1ID-l1" cx="-5.5" cy="0" r="3.8" fill="#facc15" />
+          <circle id="sig-1ID-l2" cx="5.5" cy="0" r="3.8" fill="#334155" />
+          <text x="0" y="-9.5" fill="#facc15" font-size="7.5" font-weight="800" text-anchor="middle">1ID</text>
+        </g>
+
+        <!-- DOWN HOME SIGNAL 1A (3-Aspect: Red, Green, Yellow) + 5-LED Common-Pivot Route Indicator -->
+        <g id="sig-1A" class="sig-group" transform="translate(129, 105)" onclick="openSignalModal('1A')">
+          <line x1="-19" y1="0" x2="-27" y2="0" stroke="#94a3b8" stroke-width="2.2" />
+          <line x1="-27" y1="-5.5" x2="-27" y2="5.5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-1A-l1" cx="-10" cy="0" r="3.8" fill="#ef4444" />
+          <circle id="sig-1A-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-1A-l3" cx="10" cy="0" r="3.8" fill="#334155" />
+          <!-- Route Indicator (1 common pivot + 4 Left arm + 4 Right arm) -->
+          <circle id="ri-1a-common" cx="25" cy="0" r="1.7" fill="#334155" />
+          <circle id="ri-1a-l1" cx="28.5" cy="-3.5" r="1.5" fill="#334155" />
+          <circle id="ri-1a-l2" cx="32" cy="-7" r="1.5" fill="#334155" />
+          <circle id="ri-1a-l3" cx="35.5" cy="-10.5" r="1.5" fill="#334155" />
+          <circle id="ri-1a-l4" cx="39" cy="-14" r="1.5" fill="#334155" />
+          <circle id="ri-1a-r1" cx="28.5" cy="3.5" r="1.5" fill="#334155" />
+          <circle id="ri-1a-r2" cx="32" cy="7" r="1.5" fill="#334155" />
+          <circle id="ri-1a-r3" cx="35.5" cy="10.5" r="1.5" fill="#334155" />
+          <circle id="ri-1a-r4" cx="39" cy="14" r="1.5" fill="#334155" />
+          <text x="0" y="-9.5" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">1A</text>
+        </g>
+
+        <!-- 1B CALLING-ON SIGNAL (beneath 1A) -->
+        <g id="sig-1B" class="sig-group" transform="translate(129, 118)" onclick="toggleSignal1B()">
+          <rect x="-11" y="-5" width="22" height="10" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-1B-lamp" cx="5" cy="0" r="3" fill="#334155" />
+          <text x="-4" y="2.5" fill="#38bdf8" font-size="6.2" font-weight="800" text-anchor="middle">1B</text>
+        </g>
+
+        <!-- UP LINE APPROACH SIGNALS (Road 2, y=240) -->
+        <!-- G22: 2-Aspect (Red, Green — no Yellow) -->
+        <g id="sig-G22" class="sig-group" transform="translate(-122, 240)" onclick="openSignalModal('G22')">
+          <line x1="13" y1="0" x2="21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="21" y1="-5" x2="21" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-13" y="-6.5" width="26" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-G22-l1" cx="-5.5" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-G22-l2" cx="5.5" cy="0" r="3.8" fill="#ef4444" />
+          <text x="0" y="15" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">G22</text>
+        </g>
+
+        <!-- KGZ 24ID: 2-Aspect (Bottom Yellow, Top Green — no Red) -->
+        <g id="sig-KGZ24ID" class="sig-group" transform="translate(-72, 240)" onclick="openSignalModal('KGZ 24ID')">
+          <line x1="13" y1="0" x2="21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="21" y1="-5" x2="21" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-13" y="-6.5" width="26" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-KGZ24ID-l1" cx="-5.5" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-KGZ24ID-l2" cx="5.5" cy="0" r="3.8" fill="#facc15" />
+          <text x="0" y="15" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">KGZ 24ID</text>
+        </g>
+
+        <!-- KGZ 24D: 3-Aspect (Bottom Yellow, Middle Green, Upper Yellow) -->
+        <g id="sig-KGZ24D" class="sig-group" transform="translate(-4, 240)" onclick="openSignalModal('KGZ 24D')">
+          <line x1="19" y1="0" x2="27" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="27" y1="-5" x2="27" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-KGZ24D-l1" cx="-10" cy="0" r="3.8" fill="#facc15" />
+          <circle id="sig-KGZ24D-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-KGZ24D-l3" cx="10" cy="0" r="3.8" fill="#facc15" />
+          <text x="0" y="15" fill="#facc15" font-size="7" font-weight="700" text-anchor="middle">KGZ 24D</text>
+        </g>
+
+        <!-- G12: 2-Aspect (Red, Green) -->
+        <g id="sig-G12" class="sig-group" transform="translate(46, 240)" onclick="openSignalModal('G12')">
+          <line x1="13" y1="0" x2="21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="21" y1="-5" x2="21" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-13" y="-6.5" width="26" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-G12-l1" cx="-5.5" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-G12-l2" cx="5.5" cy="0" r="3.8" fill="#ef4444" />
+          <text x="0" y="15" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">G12</text>
+        </g>
+
+        <!-- 25/G12D: 3-Aspect at 25T/31T gap (x=173) -->
+        <g id="sig-25G12D" class="sig-group" transform="translate(173, 240)" onclick="openSignalModal('25/G12D')">
+          <line x1="19" y1="0" x2="27" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="27" y1="-5" x2="27" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-25G12D-l1" cx="-10" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-25G12D-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-25G12D-l3" cx="10" cy="0" r="3.8" fill="#ef4444" />
+          <text x="0" y="15" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">25/G12D</text>
+        </g>
+
+        <!-- STATION STARTER SIGNALS -->
+        <!-- Road 4 Starter (4) -->
+        <g id="sig-4" class="sig-group" transform="translate(772, 60)" onclick="openSignalModal('4')">
+          <line x1="-13" y1="0" x2="-21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-21" y1="-4.5" x2="-21" y2="4.5" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="-13" y="-6" width="26" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-4-l1" cx="-5.5" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-4-l2" cx="5.5" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="-8.5" fill="#e2e8f0" font-size="7.5" font-weight="800" text-anchor="middle">4</text>
+        </g>
+        <!-- Road 3 Starter (2) -->
+        <g id="sig-2" class="sig-group" transform="translate(772, 110)" onclick="openSignalModal('2')">
+          <line x1="-18" y1="0" x2="-26" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-26" y1="-4.5" x2="-26" y2="4.5" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="-18" y="-6" width="36" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-2-l1" cx="-9.5" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-2-l2" cx="0" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-2-l3" cx="9.5" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="-8.5" fill="#e2e8f0" font-size="7.5" font-weight="800" text-anchor="middle">2</text>
+        </g>
+        <!-- Road 2 Starter (31) -->
+        <g id="sig-31" class="sig-group" transform="translate(498, 240)" onclick="openSignalModal('31')">
+          <line x1="18" y1="0" x2="26" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="26" y1="-4.5" x2="26" y2="4.5" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="-18" y="-6" width="36" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-31-l1" cx="-9.5" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-31-l2" cx="0" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-31-l3" cx="9.5" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="14" fill="#e2e8f0" font-size="7.5" font-weight="800" text-anchor="middle">31</text>
+        </g>
+        <!-- Road 1 Starters (30 West, 6 East) -->
+        <g id="sig-30" class="sig-group" transform="translate(498, 294)" onclick="openSignalModal('30')">
+          <line x1="13" y1="0" x2="21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="21" y1="-4.5" x2="21" y2="4.5" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="-13" y="-6" width="26" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-30-l1" cx="-5.5" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-30-l2" cx="5.5" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="14" fill="#e2e8f0" font-size="7.5" font-weight="800" text-anchor="middle">30</text>
+        </g>
+        <g id="sig-6" class="sig-group" transform="translate(772, 265)" onclick="openSignalModal('6')">
+          <line x1="-13" y1="0" x2="-21" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="-21" y1="-4.5" x2="-21" y2="4.5" stroke="#cbd5e1" stroke-width="2" />
+          <rect x="-13" y="-6" width="26" height="12" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-6-l1" cx="-5.5" cy="0" r="3.6" fill="#ef4444" />
+          <circle id="sig-6-l2" cx="5.5" cy="0" r="3.6" fill="#334155" />
+          <text x="0" y="-8.5" fill="#e2e8f0" font-size="7.5" font-weight="800" text-anchor="middle">6</text>
+        </g>
+
+        <!-- UP HOME SIGNAL 32A + 32B CALLING-ON -->
+        <g id="sig-32A" class="sig-group" transform="translate(1100, 240)" onclick="openSignalModal('32A')">
+          <line x1="19" y1="0" x2="27" y2="0" stroke="#94a3b8" stroke-width="2.2" />
+          <line x1="27" y1="-5.5" x2="27" y2="5.5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-32A-l1" cx="-10" cy="0" r="3.8" fill="#ef4444" />
+          <circle id="sig-32A-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-32A-l3" cx="10" cy="0" r="3.8" fill="#334155" />
+          <circle id="ri-32a-common" cx="-25" cy="0" r="1.7" fill="#334155" />
+          <circle id="ri-32a-r1" cx="-28.5" cy="3.5" r="1.5" fill="#334155" />
+          <circle id="ri-32a-r2" cx="-32" cy="7" r="1.5" fill="#334155" />
+          <circle id="ri-32a-r3" cx="-35.5" cy="10.5" r="1.5" fill="#334155" />
+          <circle id="ri-32a-r4" cx="-39" cy="14" r="1.5" fill="#334155" />
+          <text x="0" y="-9.5" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">32A</text>
+        </g>
+        <g id="sig-32B" class="sig-group" transform="translate(1100, 253)" onclick="toggleSignal32B()">
+          <rect x="-11" y="-5" width="22" height="10" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+          <circle id="sig-32B-lamp" cx="5" cy="0" r="3" fill="#334155" />
+          <text x="-4" y="2.5" fill="#38bdf8" font-size="6.2" font-weight="800" text-anchor="middle">32B</text>
+        </g>
+
+        <!-- 32ID: 3-Aspect (Top Yellow - Green - Bottom Yellow, NO Red) at cursor near 25BT -->
+        <g id="sig-32ID" class="sig-group" transform="translate(1360, 240)" onclick="openSignalModal('32ID')">
+          <line x1="19" y1="0" x2="27" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="27" y1="-5" x2="27" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-19" y="-6.5" width="38" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-32ID-l1" cx="-10" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-32ID-l2" cx="0" cy="0" r="3.8" fill="#334155" />
+          <circle id="sig-32ID-l3" cx="10" cy="0" r="3.8" fill="#facc15" />
+          <text x="0" y="15" fill="#facc15" font-size="7.2" font-weight="800" text-anchor="middle">32ID</text>
+        </g>
+
+        <!-- MMK 25/32D: 4-Aspect (Top Yellow - Green - Yellow - Bottom Red, Normal: Red) at unnamed track -->
+        <g id="sig-MMK2532D" class="sig-group" transform="translate(1620, 240)" onclick="openSignalModal('MMK 25/32D')">
+          <line x1="24" y1="0" x2="32" y2="0" stroke="#94a3b8" stroke-width="2" />
+          <line x1="32" y1="-5" x2="32" y2="5" stroke="#cbd5e1" stroke-width="2.2" />
+          <rect x="-24" y="-6.5" width="48" height="13" rx="6.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.3" />
+          <circle id="sig-MMK2532D-l1" cx="-15" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-MMK2532D-l2" cx="-5" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-MMK2532D-l3" cx="5" cy="0" r="3.6" fill="#334155" />
+          <circle id="sig-MMK2532D-l4" cx="15" cy="0" r="3.6" fill="#ef4444" />
+          <text x="0" y="15" fill="#38bdf8" font-size="6.8" font-weight="800" text-anchor="middle">MMK 25/32D</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- BOTTOM KEY & POINT CONTROLS -->
+  <section class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+    <div class="vdu-panel rounded-xl p-2.5">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-2">West Points (50, 51, 53)</div>
+      <div id="west-points-panel" class="grid grid-cols-3 gap-2"></div>
+    </div>
+    <div class="vdu-panel rounded-xl p-2.5">
+      <div class="text-[10px] font-bold text-cyan-300 tracking-wider uppercase mb-2">East Points (62, 64, 65)</div>
+      <div id="east-points-panel" class="grid grid-cols-3 gap-2"></div>
+    </div>
+  </section>
+
+  <!-- SIGNAL CONTROL MODAL -->
+  <div id="signal-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="vdu-panel rounded-2xl w-full max-w-sm p-4 border border-cyan-500/50">
+      <div class="flex items-start justify-between mb-3">
         <div>
-          <div class="font-bold text-cyan-200 text-center border-b border-slate-700 pb-0.5 mb-1">UP SIDE MSDAC INDICATIONS</div>
-          <div class="grid grid-cols-4 gap-y-1 text-center items-center text-[8px]">
-            <span class="text-left text-slate-300">CLR/O</span>
-            <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'UP MSDAC 1')"></span>
-            <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'UP MSDAC 2')"></span>
-            <span class="led led-sm led-green mx-auto interactive" onclick="toggleMsdac(this,'UP MSDAC 3')"></span>
-            <span class="text-left text-slate-300">PREP</span>
-            <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','UP PREP 1')"></span>
-            <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','UP PREP 2')"></span>
-            <span class="led led-sm mx-auto interactive" onclick="toggleLedEl(this,'led-yellow','UP PREP 3')"></span>
-          </div>
+          <h2 id="sig-modal-title" class="text-base font-extrabold text-cyan-300">Signal: --</h2>
+          <p id="sig-modal-sub" class="text-[11px] text-slate-400 mono">--</p>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1">
-          <button onclick="togglePanelBtn('btn-g22yr','led-g22yr','G22 YR')" id="btn-g22yr" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>G22 YR</span><span id="led-g22yr" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-24lss','led-24lss','24 LSS RKE')" id="btn-24lss" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>24 LSS RKE</span><span id="led-24lss" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-uplss','led-uplss','UP LSS KEY')" id="btn-uplss" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>UP LSS KEY</span><span id="led-uplss" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-24tzke','led-24tzke','KGZ 24.TZKE')" id="btn-24tzke" class="vdu-btn flex items-center justify-between text-[7px]"><span>24.TZKE</span><span id="led-24tzke" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-1bgprx','led-1bgprx','1B GPRX / 1B LVR')" id="btn-1bgprx" class="vdu-btn flex items-center justify-between text-[7px]"><span>1B GPRX/LVR</span><span id="led-1bgprx" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-ibson','led-ibson','IBS PASSED AT ON')" id="btn-ibson" class="vdu-btn flex items-center justify-between text-[7px]"><span>IBS AT ON</span><span id="led-ibson" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-25tzke','led-25tzke','25.G12D.TZKE / 7.TZKE')" id="btn-25tzke" class="vdu-btn flex items-center justify-between text-[7px]"><span>25.G12D/7</span><span id="led-25tzke" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-sigknob','led-sigknob','SIGNAL KNOB REVERSE')" id="btn-sigknob" class="vdu-btn flex items-center justify-between text-[7px]"><span>SIG KNOB R</span><span id="led-sigknob" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-sdet','led-sdet','SINGLE DET FAILED')" id="btn-sdet" class="vdu-btn flex items-center justify-between text-[7px] col-span-2"><span>SINGLE DET FAILED</span><span id="led-sdet" class="led led-sm"></span></button>
-          <button onclick="logEvent('ALL BUTTON UNBLOCK executed.'); showToast('All buttons unblocked','info')" class="vdu-btn col-span-2 font-bold text-cyan-200 border-cyan-500/70">ALL BUTTON UNBLOCK</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-700 text-center">
-          <div class="interactive" onclick="toggleKey('sm')">
-            <div class="font-bold">SM KEY</div>
-            <div class="flex justify-center gap-1.5 mt-0.5"><span id="led-sm-in" class="led led-sm led-green"></span><span id="led-sm-out" class="led led-sm"></span></div>
-            <div class="text-[7px] text-slate-400">IN / OUT</div>
-          </div>
-          <div class="interactive" onclick="toggleKey('pc')">
-            <div class="font-bold">PC KEY</div>
-            <div class="flex justify-center gap-1.5 mt-0.5"><span id="led-pc-in" class="led led-sm led-green"></span><span id="led-pc-out" class="led led-sm"></span></div>
-            <div class="text-[7px] text-slate-400">IN / OUT</div>
-          </div>
-        </div>
+        <button onclick="closeSignalModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
-
-      <!-- Center: Point Control West & East + VDU Switch -->
-      <div class="md:col-span-4 grid grid-cols-1 gap-2">
-        <div class="grid grid-cols-2 gap-2">
-          <div class="vdu-box p-2">
-            <div class="font-bold text-cyan-200 text-center border-b border-slate-700 pb-0.5 mb-1">POINT CONTROL (WEST)</div>
-            <div id="points-west" class="grid grid-cols-3 gap-1 text-center"></div>
-          </div>
-          <div class="vdu-box p-2">
-            <div class="font-bold text-cyan-200 text-center border-b border-slate-700 pb-0.5 mb-1">POINT CONTROL (EAST)</div>
-            <div id="points-east" class="grid grid-cols-3 gap-1 text-center"></div>
-          </div>
-        </div>
-
-        <div class="vdu-box p-2 flex flex-col justify-center items-center gap-1.5">
-          <div class="font-bold text-cyan-200">VDU SYSTEM STATUS</div>
-          <div class="flex justify-around w-full">
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="switchActiveVdu('A')">
-              <span id="led-vdu-a" class="led led-green"></span><span class="font-bold">ACTIVE VDU</span>
-            </div>
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="switchActiveVdu('B')">
-              <span id="led-vdu-b" class="led led-blue"></span><span class="font-bold">STANDBY VDU</span>
-            </div>
-          </div>
-          <div id="vdu-active-label" class="text-[8px] text-emerald-400 vdu-font">UNIT A: ONLINE • HOT STANDBY</div>
-        </div>
+      <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-black/60 border border-slate-700 mb-3 text-xs">
+        <span class="text-slate-400 font-semibold">Current:</span>
+        <span id="sig-modal-current" class="font-bold text-white">--</span>
       </div>
-
-      <!-- Bottom Right: 32B CO ERR + Right Aux Buttons + Failure Ind -->
-      <div class="vdu-box p-2 md:col-span-4 flex flex-col justify-between gap-2">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1">
-          <div class="border border-amber-500/60 rounded p-1 flex flex-col items-center justify-center col-span-2 sm:col-span-1">
-            <div class="text-[7px] font-bold text-amber-300 text-center">32B CO ERR (120s)</div>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <button onclick="startEmergencyTimer('co32b')" class="vdu-btn text-[7.5px] border-amber-500/70">BTN</button>
-              <span id="led-err-co32b" class="led led-sm"></span>
-              <span id="timer-err-co32b" class="vdu-font text-[8.5px] text-amber-300">000s</span>
-            </div>
-          </div>
-          <button onclick="togglePanelBtn('btn-upappack','led-upappack','UP APP ACK')" id="btn-upappack" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>UP APP ACK</span><span id="led-upappack" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-kgz302','led-kgz302','KGZ_302')" id="btn-kgz302" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>KGZ_302</span><span id="led-kgz302" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-slot','led-slot','KGZ-MMK-301 SLOT')" id="btn-slot" class="vdu-btn flex items-center justify-between text-[7px] col-span-2"><span>KGZ-MMK-301 SLOT</span><span id="led-slot" class="led led-sm"></span></button>
-          <button onclick="togglePanelBtn('btn-dnlss','led-dnlss','DN LSS KEY')" id="btn-dnlss" class="vdu-btn flex items-center justify-between text-[7.5px]"><span>DN LSS KEY</span><span id="led-dnlss" class="led led-sm"></span></button>
-        </div>
-
-        <div>
-          <div class="font-bold text-red-300 text-center border-b border-slate-700 pb-0.5 mb-1">FAILURE INDICATION &amp; ACK</div>
-          <div class="grid grid-cols-5 gap-1 text-center text-[7px]">
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleFailure(this,'FCOR FAIL')"><span class="led led-sm"></span><span>FCOR<br/>FAIL</span></div>
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleFailure(this,'DC-DC FAIL')"><span class="led led-sm"></span><span>DC-DC<br/>FAIL</span></div>
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleFailure(this,'SYSTEM FAIL')"><span class="led led-sm"></span><span>SYSTEM<br/>FAIL</span></div>
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleFailure(this,'SIGNAL BLANK')"><span class="led led-sm"></span><span>SIGNAL<br/>BLANK</span></div>
-            <div class="flex flex-col items-center gap-0.5 interactive" onclick="toggleFailure(this,'POWER FAIL')"><span class="led led-sm"></span><span>POWER<br/>FAIL</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- STATUS LOG FOOTER -->
-  <footer class="bg-[#0b1322] border-t border-slate-700 px-3 py-1 flex flex-wrap justify-between items-center text-[10px] vdu-font text-slate-300">
-    <div>EVENT LOG: <span id="event-log" class="text-cyan-300">System initialized. Hot Standby Status: Good.</span></div>
-    <div class="flex items-center gap-3 text-[9px] text-slate-400">
-      <span>CAP</span><span>NUM</span><span class="text-emerald-400">EI-KGZ v4.2</span>
-    </div>
-  </footer>
-
-  <!-- TRACK UP / DOWN DRAWER -->
-  <aside id="fault-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#070b14]/98 border-l-2 border-cyan-400/70 shadow-2xl transform translate-x-full transition-transform duration-200 z-50 flex flex-col">
-    <div class="vdu-header px-3 py-2 flex items-center justify-between">
-      <div class="leading-tight">
-        <div class="text-xs font-extrabold tracking-wider text-white">TRACK UP / DOWN CONTROL PANEL</div>
-        <div class="text-[9px] text-sky-200">Set any track circuit UP (Clear) or DOWN (Occupied/Failed)</div>
-      </div>
-      <button id="close-fault-drawer-btn" class="vdu-btn text-xs px-2 py-0.5 font-bold">✕</button>
-    </div>
-    <div class="p-2 border-b border-slate-700 grid grid-cols-3 gap-1.5 bg-[#0b1220]">
-      <button id="all-tracks-clear-btn" class="vdu-btn py-1.5 border-emerald-500/70 text-emerald-300 font-bold">ALL UP (CLEAR)</button>
-      <button id="all-tracks-down-btn" class="vdu-btn py-1.5 border-red-500/80 text-red-300 font-bold">ALL DOWN (TEST)</button>
-      <button id="fail-random-track-btn" class="vdu-btn py-1.5 border-amber-500/70 text-amber-300 font-bold">FAIL RANDOM</button>
-    </div>
-    <div id="fault-drawer-list" class="flex-1 overflow-y-auto p-3 flex flex-col gap-3 text-[10px]"></div>
-    <div class="p-2 border-t border-slate-700 bg-[#05070c] text-[9px] text-slate-400 flex justify-between items-center">
-      <span>ACTIVE TRACK FAULTS:</span>
-      <span id="drawer-fault-summary" class="font-bold text-red-400">0 DOWN</span>
-    </div>
-  </aside>
-
-  <!-- ROUTE & SIGNAL DRAWER -->
-  <aside id="route-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#070b14]/98 border-l-2 border-sky-400/80 shadow-2xl transform translate-x-full transition-transform duration-200 z-50 flex flex-col">
-    <div class="vdu-header px-3 py-2 flex items-center justify-between">
-      <div class="leading-tight">
-        <div class="text-xs font-extrabold tracking-wider text-white">ROUTE &amp; SIGNAL CONTROL PANEL</div>
-        <div class="text-[9px] text-sky-200">Set Entry → Road routes, lock points &amp; control signals</div>
-      </div>
-      <button id="close-route-drawer-btn" class="vdu-btn text-xs px-2 py-0.5 font-bold">✕</button>
-    </div>
-    <div class="flex-1 overflow-y-auto p-3 flex flex-col gap-3 text-[10px]">
-      <div class="vdu-box p-2">
-        <div class="flex items-center justify-between border-b border-slate-700 pb-1 mb-2">
-          <span class="font-bold text-cyan-200">1. SET ROUTE (ENTRY → ROAD)</span>
-          <button onclick="cancelAllRoutes()" class="vdu-btn border-amber-500/70 text-amber-300 font-bold text-[8.5px]">RELEASE ALL</button>
-        </div>
-        <div class="grid grid-cols-1 gap-1.5" id="route-buttons-list"></div>
-      </div>
-      <div class="vdu-box p-2">
-        <div class="font-bold text-amber-300 border-b border-slate-700 pb-1 mb-1.5">ACTIVE / LOCKED ROUTES</div>
-        <div id="active-routes-list" class="text-[9px] text-slate-400">No routes currently locked.</div>
-      </div>
-      <div class="vdu-box p-2">
-        <div class="font-bold text-emerald-300 border-b border-slate-700 pb-1 mb-2">2. DIRECT SIGNAL CONTROL (NORMAL / REVERSE)</div>
-        <div id="signal-rows-list" class="flex flex-col gap-1.5"></div>
-      </div>
-    </div>
-    <div class="p-2 border-t border-slate-700 bg-[#05070c] text-[9px] text-slate-400 flex justify-between items-center">
-      <span>ROUTE STATUS:</span>
-      <span id="drawer-route-summary" class="font-bold text-amber-300">0 LOCKED</span>
-    </div>
-  </aside>
-
-  <!-- SIGNAL NORMAL / REVERSE MODAL -->
-  <div id="signal-modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-[2px] z-[90] hidden items-center justify-center p-4">
-    <div class="vdu-box w-full max-w-xs sm:max-w-sm bg-[#080d18] border-2 border-cyan-400/90 shadow-2xl rounded-lg overflow-hidden">
-      <div class="vdu-header px-3 py-2 flex items-center justify-between">
-        <div>
-          <div id="sig-modal-title" class="text-sm font-extrabold tracking-wider text-white">SIGNAL 1B</div>
-          <div id="sig-modal-subtitle" class="text-[9px] text-sky-200">DN Home Signal (3-Aspect)</div>
-        </div>
-        <button id="sig-modal-close" class="vdu-btn text-xs px-2 py-0.5 font-bold">✕</button>
-      </div>
-      <div class="p-3 flex flex-col gap-3">
-        <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700 rounded px-3 py-2">
-          <span class="text-[10px] font-bold text-slate-300">CURRENT STATUS:</span>
-          <span id="sig-modal-status-badge" class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-red-600/90 text-white border border-red-300">NORMAL (RED)</span>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button id="sig-modal-btn-normal" class="vdu-btn py-3 px-2 rounded-md border-2 border-red-500/90 bg-red-950/70 hover:bg-red-900/80 text-red-100 font-extrabold text-xs flex flex-col items-center gap-1">
-            <span class="led led-red"></span><span>NORMAL</span><span class="text-[9px] font-normal text-red-200">(RED / DANGER)</span>
-          </button>
-          <button id="sig-modal-btn-reverse" class="vdu-btn py-3 px-2 rounded-md border-2 border-emerald-400/90 bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-100 font-extrabold text-xs flex flex-col items-center gap-1">
-            <span class="led led-green"></span><span>REVERSE</span><span class="text-[9px] font-normal text-emerald-200">(GREEN / PROCEED)</span>
-          </button>
-        </div>
-        <div class="border-t border-slate-800 pt-2">
-          <div class="text-[8.5px] font-bold text-slate-400 mb-1.5 text-center tracking-wider">OTHER ASPECTS</div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button id="sig-modal-btn-yellow" class="vdu-btn py-1.5 border-yellow-400/80 text-yellow-200 font-bold text-[9px] flex items-center justify-center gap-1"><span class="led led-sm led-yellow"></span> YELLOW</button>
-            <button id="sig-modal-btn-dyellow" class="vdu-btn py-1.5 border-amber-300/80 text-amber-200 font-bold text-[9px] flex items-center justify-center gap-1"><span class="led led-sm led-yellow"></span> 2-YEL</button>
-            <button id="sig-modal-btn-co" class="vdu-btn py-1.5 border-sky-400/80 text-sky-200 font-bold text-[9px] flex items-center justify-center gap-1"><span class="led led-sm led-blue"></span> CO</button>
-          </div>
-        </div>
-      </div>
+      <div id="sig-modal-actions" class="grid grid-cols-2 gap-2"></div>
+      <div id="sig-modal-extra" class="mt-3 flex flex-col gap-2"></div>
     </div>
   </div>
 
-  <!-- TOAST CONTAINER -->
-  <div id="toast-container"></div>
+  <!-- TRACK UP/DOWN DRAWER -->
+  <div id="track-drawer" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="vdu-panel rounded-2xl w-full max-w-lg max-h-[80vh] flex flex-col p-4 border border-cyan-500/50">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-extrabold text-cyan-300 uppercase tracking-wider">Track Circuit Status (Click to Cycle)</h2>
+        <button onclick="closeTrackDrawer()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="track-drawer-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2 rounded-xl bg-slate-900 border border-cyan-500/50 text-xs font-bold text-cyan-200 shadow-lg"></div>
 
   <script>
-    let simulationMode = true;
-    let interlockEnabled = true;
-    let pointFailMode = false;
-    const timers = { left: null, right: null, co1b: null, co32b: null };
-    const timerVals = { left: 0, right: 0, co1b: 0, co32b: 0 };
+    // =========================================================
+    // STATE
+    // =========================================================
+    const trackIds = [
+      '53AT','04T','04AT','64AT',
+      'DN-APP','C1T','1T','1AT','50BT','53BT','03T','03AT','64BT','65BT','2T','8T','8AT','8BT','8CT',
+      'UP-EXIT','25T','31T','50AT','51BT','02AT','02T','62BT','65AT','32T','C32T','25CT','25BT','25AT-E','25T-E','UP-APP-E',
+      '51AT','01AT','01T','62AT'
+    ];
+    const trackState = {};
+    trackIds.forEach(id => trackState[id] = 'normal');
 
-    const pointStates = { 50: 'N', 51: 'N', 53: 'N', 62: 'N', 64: 'N', 65: 'N' };
-    const pointTransit = { 50: false, 51: false, 53: false, 62: false, 64: false, 65: false };
-    const pointFailState = { 50: false, 51: false, 53: false, 62: false, 64: false, 65: false };
-    const pointCountdown = { 50: 0, 51: 0, 53: 0, 62: 0, 64: 0, 65: 0 };
+    const pointState = { '50': 'N', '51': 'N', '53': 'N', '62': 'N', '64': 'N', '65': 'N' };
     const pointTimers = {};
-    const pointIntervals = {};
-    const pointTracks = {
-      50: ['trk-53BT', 'trk-51BT'],
-      51: ['trk-51AT', 'trk-51BT'],
-      53: ['trk-53AT', 'trk-53BT'],
-      62: ['trk-62AT', 'trk-62BT'],
-      64: ['trk-64AT', 'trk-64BT'],
-      65: ['trk-65AT', 'trk-65BT']
+
+    const signalDefs = {
+      'G11D/1D': { svgId: 'sig-G11D1D', desc: 'G11D/1D (DN Distant • 3-Aspect)', lamps: 3, aspect: 'YY', options: ['Y', 'G', 'YY'] },
+      'G11':     { svgId: 'sig-G11',    desc: 'G11 (DN Outer • 4-Aspect)',       lamps: 4, aspect: 'R',  options: ['R', 'Y', 'G', 'YY'] },
+      '1ID':     { svgId: 'sig-1ID',    desc: '1ID (DN Inner Dist • 2-Aspect)',  lamps: 2, aspect: 'Y',  options: ['Y', 'G'] },
+      '1A':      { svgId: 'sig-1A',     desc: '1A (DN Home • 3-Aspect)',         lamps: 3, aspect: 'R',  options: ['R', 'G', 'Y'] },
+      'G22':     { svgId: 'sig-G22',    desc: 'G22 (UP • 2-Aspect Red/Green)',   lamps: 2, aspect: 'R',  options: ['R', 'G'] },
+      'KGZ 24ID':{ svgId: 'sig-KGZ24ID',desc: 'KGZ 24ID (UP • 2-Aspect Y/G)',    lamps: 2, aspect: 'Y',  options: ['Y', 'G'] },
+      'KGZ 24D': { svgId: 'sig-KGZ24D', desc: 'KGZ 24D (UP • 3-Aspect Y/G/Y)',   lamps: 3, aspect: 'YY', options: ['Y', 'G', 'YY'] },
+      'G12':     { svgId: 'sig-G12',    desc: 'G12 (UP • 2-Aspect)',             lamps: 2, aspect: 'R',  options: ['R', 'G'] },
+      '25/G12D': { svgId: 'sig-25G12D', desc: '25/G12D (UP • 3-Aspect)',         lamps: 3, aspect: 'R',  options: ['R', 'G', 'Y'] },
+      '4':       { svgId: 'sig-4',      desc: '4 (RD-4 DN Starter)',             lamps: 2, aspect: 'R',  options: ['R', 'G'] },
+      '2':       { svgId: 'sig-2',      desc: '2 (RD-3 DN Starter)',             lamps: 3, aspect: 'R',  options: ['R', 'G', 'Y'] },
+      '31':      { svgId: 'sig-31',     desc: '31 (RD-2 UP Starter)',            lamps: 3, aspect: 'R',  options: ['R', 'G', 'Y'] },
+      '30':      { svgId: 'sig-30',     desc: '30 (RD-1 UP Starter)',            lamps: 2, aspect: 'R',  options: ['R', 'G'] },
+      '6':       { svgId: 'sig-6',      desc: '6 (RD-1 DN Starter)',             lamps: 2, aspect: 'R',  options: ['R', 'G'] },
+      '32A':     { svgId: 'sig-32A',    desc: '32A (UP Home • 3-Aspect)',        lamps: 3, aspect: 'R',  options: ['R', 'G', 'Y'] },
+      '32ID':    { svgId: 'sig-32ID',   desc: '32ID (UP • 3-Aspect Y/G/Y)',      lamps: 3, aspect: 'Y',  options: ['Y', 'G', 'YY'] },
+      'MMK 25/32D': { svgId: 'sig-MMK2532D', desc: 'MMK 25/32D (UP • 4-Aspect)', lamps: 4, aspect: 'R',  options: ['R', 'Y', 'G', 'YY'] }
     };
 
-    const trackGroups = [
-      { title: 'ROAD-4 (DOWN Loop)', tracks: ['53AT', '04AT', '64AT'] },
-      { title: 'ROAD-3 (DOWN Main)', tracks: ['DN-APP', '53BT', '03AT', '64BT', '65BT', 'DN-EXIT'] },
-      { title: 'ROAD-2 (UP Main)', tracks: ['UP-EXIT', '51BT', '02AT', '62BT', '65AT', 'UP-APP'] },
-      { title: 'ROAD-1 (UP Loop)', tracks: ['51AT', '01AT', '01T', '62AT'] }
-    ];
+    let sig1BOn = false;
+    let routeInd1A = 'OFF';
+    let fault3Led1A = false;
 
-    const keyStates = { sm: 'IN', pc: 'IN' };
-    const crankGroups = [
-      { id: 1, pts: '50', state: 'FREE' },
-      { id: 2, pts: '51, 62', state: 'FREE' },
-      { id: 3, pts: '53, 64', state: 'FREE' },
-      { id: 4, pts: '65', state: 'FREE' }
-    ];
+    let sig32BOn = false;
+    let routeInd32A = 'OFF';
+    let fault3Led32A = false;
 
-    const lockedPoints = {};
-    const activeRoutes = {};
-    let selectedSignal = '1B';
+    let lcGateClosed = true;
+    let activeModalSignal = null;
 
-    const routeDefinitions = [
-      { id: 'DN-R4', label: 'DN Home (1B) → ROAD-4', entrySig: '1B', aspect: '#ffd600', tracks: ['DN-APP', '53BT', '53AT', '04AT'], points: { 50: 'N', 53: 'R' } },
-      { id: 'DN-R3', label: 'DN Home (1B) → ROAD-3 (Main)', entrySig: '1B', aspect: '#00e676', tracks: ['DN-APP', '53BT', '03AT'], points: { 50: 'N', 53: 'N' } },
-      { id: 'DN-R2', label: 'DN Home (1B) → ROAD-2', entrySig: '1B', aspect: '#ffd600', tracks: ['DN-APP', '53BT', '51BT', '02AT'], points: { 50: 'R', 51: 'N' } },
-      { id: 'UP-R2', label: 'UP Home (32B) → ROAD-2 (Main)', entrySig: '32B', aspect: '#00e676', tracks: ['UP-APP', '65AT', '62BT', '02AT'], points: { 65: 'N', 62: 'N' } },
-      { id: 'UP-R1', label: 'UP Home (32B) → ROAD-1', entrySig: '32B', aspect: '#ffd600', tracks: ['UP-APP', '65AT', '62BT', '62AT', '01T', '01AT'], points: { 65: 'N', 62: 'R' } },
-      { id: 'UP-TO-DN', label: 'UP Main (32B) → DN Main (Pt 65)', entrySig: '32B', aspect: '#ffd600', tracks: ['UP-APP', '65AT', '65BT', 'DN-EXIT'], points: { 65: 'R' } },
-      { id: 'R4-TO-R3', label: 'Starter (4) ROAD-4 → ROAD-3 (Pt 64)', entrySig: '4', aspect: '#ffd600', tracks: ['64AT', '64BT', '65BT', 'DN-EXIT'], points: { 64: 'R', 65: 'N' } },
-      { id: 'DN-STR', label: 'Starter (2) → DN Adv. Starter', entrySig: '2', aspect: '#00e676', tracks: ['64BT', '65BT', 'DN-EXIT'], points: { 64: 'N', 65: 'N' } },
-      { id: 'UP-STR', label: 'Starter (31) → UP Adv. Starter', entrySig: '31', aspect: '#00e676', tracks: ['51BT', 'UP-EXIT'], points: { 51: 'N', 50: 'N' } }
-    ];
-
-    const signalList = [
-      { id: '1B', name: '1B (DN Home • 3-Aspect)' }, { id: '1A', name: '1A (DN Home • 3-Aspect)' }, { id: 'C1B', name: 'C1B (Calling On)' },
-      { id: '9', name: '9 (West Shunt)' }, { id: 'OV7', name: 'OV7 (Approach • 2-Aspect)' }, { id: 'G11D', name: 'G11D (Distant • 3-Aspect)' },
-      { id: 'G11ID/1D', name: 'G11ID/1D (Comb. • 3-Aspect)' }, { id: 'G11', name: 'G11 (Gate • 4-Aspect)' }, { id: '1ID', name: '1ID (Inner Dist. • 3-Aspect)' },
-      { id: 'G22', name: 'G22 (UP Gate • 2-Aspect)' }, { id: 'KGZ 24D', name: 'KGZ 24D (Distant • 2-YEL)' }, { id: 'KGZ 24ID', name: 'KGZ 24ID (2-Aspect)' },
-      { id: 'G12', name: 'G12 (UP Gate • 2-Aspect)' }, { id: '25/G12D', name: '25/G12D (3-Aspect)' }, { id: '4', name: '4 (Road 4 Starter)' },
-      { id: '2', name: '2 (Road 3 Starter)' }, { id: '31', name: '31 (Road 2 Starter)' }, { id: '30', name: '30 (Road 2 Starter)' },
-      { id: '6', name: '6 (Road 1 Starter)' }, { id: '17', name: '17 (East Shunt • 2-Aspect)' }, { id: '2T', name: '2T (DN Adv. St.)' },
-      { id: '8/MMK1D', name: '8/MMK1D (4-Aspect)' }, { id: 'MMK1ID', name: 'MMK1ID (4-Aspect)' }, { id: '32B', name: '32B (UP Home • 3-Aspect)' },
-      { id: '32A', name: '32A (UP Home • 3-Aspect)' }, { id: 'C32B', name: 'C32B (Calling On)' }, { id: '32ID', name: '32ID (3-Aspect)' },
-      { id: 'KGZ_302', name: 'KGZ_302 (Slot)' }
-    ];
-
-    function showToast(msg, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = `vdu-toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : type === 'warn' ? 'toast-warn' : ''}`;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 3000);
+    // =========================================================
+    // LC GATE TOGGLE
+    // =========================================================
+    function toggleLcGate() {
+      lcGateClosed = !lcGateClosed;
+      renderLcGate();
+      showToast(lcGateClosed ? 'LC Gate CLOSED (Safe for Train)' : 'LC Gate OPEN (Road Traffic)');
     }
-
-    function logEvent(msg) {
-      const t = new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' });
-      document.getElementById('event-log').textContent = `[${t}] ${msg}`;
-    }
-
-    function checkSim() {
-      if (!simulationMode) {
-        logEvent('Action blocked: Simulation Mode is OFF.');
-        showToast('Simulation Mode is OFF', 'warn');
-        return false;
-      }
-      return true;
-    }
-
-    function openDrawer(id) {
-      document.getElementById('fault-drawer').classList.add('translate-x-full');
-      document.getElementById('route-drawer').classList.add('translate-x-full');
-      document.getElementById(id)?.classList.remove('translate-x-full');
-      if (id === 'fault-drawer') renderFaultDrawer();
-      if (id === 'route-drawer') renderRouteDrawer();
-    }
-
-    document.getElementById('open-fault-drawer-btn').addEventListener('click', () => openDrawer('fault-drawer'));
-    document.getElementById('close-fault-drawer-btn').addEventListener('click', () => document.getElementById('fault-drawer').classList.add('translate-x-full'));
-    document.getElementById('open-route-drawer-btn').addEventListener('click', () => openDrawer('route-drawer'));
-    document.getElementById('close-route-drawer-btn').addEventListener('click', () => document.getElementById('route-drawer').classList.add('translate-x-full'));
-
-    function updateFaultCounts() {
-      const downTracks = document.querySelectorAll('.track-seg.track-occupied').length;
-      document.getElementById('fault-count-badge').textContent = downTracks;
-      document.getElementById('quick-down-count').textContent = downTracks;
-      const summary = document.getElementById('drawer-fault-summary');
-      summary.textContent = `${downTracks} DOWN`;
-      summary.className = downTracks > 0 ? 'font-bold text-red-400' : 'font-bold text-emerald-400';
-      renderFaultDrawer();
-    }
-
-    function updateRouteCounts() {
-      const rc = Object.keys(activeRoutes).length;
-      const lpts = Object.keys(lockedPoints);
-      const badge = document.getElementById('route-active-badge');
-      badge.textContent = rc;
-      badge.className = rc > 0 ? 'bg-amber-500 text-black font-bold px-1.5 rounded-full text-[9px] leading-tight' : 'bg-slate-600 text-white px-1.5 rounded-full text-[9px] leading-tight';
-      document.getElementById('quick-route-count').textContent = rc;
-      document.getElementById('quick-locked-pts').textContent = lpts.length ? lpts.join(', ') : 'NONE';
-      document.getElementById('drawer-route-summary').textContent = `${rc} LOCKED`;
-    }
-
-    /* STRICT NO-GREEN TRACK STATE HELPER */
-    function setTrackState(name, state) {
-      const el = document.getElementById(`trk-${name}`);
-      if (!el) return;
-      const safeState = state === 'green' ? 'clear' : state;
-      el.classList.remove('track-clear', 'track-occupied', 'track-route');
-      if (safeState === 'down' || safeState === 'occupied') el.classList.add('track-occupied');
-      else if (safeState === 'route') el.classList.add('track-route');
-      else el.classList.add('track-clear');
-    }
-
-    function setTrackDown(name, isDown) {
-      if (!checkSim()) return;
-      setTrackState(name, isDown ? 'down' : 'clear');
-      logEvent(`Track Circuit ${name}: ${isDown ? 'DOWN / OCCUPIED (Red).' : 'UP / CLEAR.'}`);
-      updateFaultCounts();
-    }
-
-    document.getElementById('all-tracks-clear-btn').addEventListener('click', () => {
-      if (!checkSim()) return;
-      document.querySelectorAll('.track-seg').forEach(el => {
-        el.classList.remove('track-occupied', 'track-route');
-        el.classList.add('track-clear');
-      });
-      logEvent('ALL Track Circuits set UP (Clear).');
-      showToast('All tracks UP (Clear)', 'success');
-      updateFaultCounts();
-    });
-
-    document.getElementById('all-tracks-down-btn').addEventListener('click', () => {
-      if (!checkSim()) return;
-      document.querySelectorAll('.track-seg').forEach(el => {
-        el.classList.remove('track-clear', 'track-route');
-        el.classList.add('track-occupied');
-      });
-      logEvent('ALL Track Circuits set DOWN (Test).');
-      showToast('All tracks DOWN (Test Mode)', 'error');
-      updateFaultCounts();
-    });
-
-    document.getElementById('fail-random-track-btn').addEventListener('click', () => {
-      if (!checkSim()) return;
-      const all = trackGroups.flatMap(g => g.tracks);
-      const pick = all[Math.floor(Math.random() * all.length)];
-      setTrackDown(pick, true);
-      showToast(`Random Fault: Track ${pick} DOWN`, 'error');
-    });
-
-    function renderFaultDrawer() {
-      const list = document.getElementById('fault-drawer-list');
-      list.innerHTML = '';
-      trackGroups.forEach(group => {
-        const box = document.createElement('div');
-        box.className = 'vdu-box p-2';
-        let html = `<div class="font-bold text-cyan-200 border-b border-slate-700 pb-1 mb-1.5 text-[9.5px]">${group.title}</div><div class="flex flex-col gap-1.5">`;
-        group.tracks.forEach(name => {
-          const el = document.getElementById(`trk-${name}`);
-          const isDown = el?.classList.contains('track-occupied');
-          const isRoute = el?.classList.contains('track-route');
-          html += `
-            <div class="flex items-center justify-between px-2 py-1 rounded border text-[9px] font-bold ${
-              isDown ? 'bg-red-950/60 border-red-500/80 text-red-200' : isRoute ? 'bg-amber-950/40 border-amber-500/70 text-amber-200' : 'bg-slate-900/90 border-slate-700 text-slate-200'
-            }">
-              <div class="flex items-center gap-1.5"><span class="led led-sm ${isDown ? 'led-red' : isRoute ? 'led-yellow' : 'led-green'}"></span><span>${name}</span></div>
-              <div class="flex items-center gap-1">
-                <button onclick="setTrackDown('${name}', false)" class="px-2 py-0.5 rounded-full text-[8px] font-extrabold border ${!isDown ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-300'}">UP</button>
-                <button onclick="setTrackDown('${name}', true)" class="px-2 py-0.5 rounded-full text-[8px] font-extrabold border ${isDown ? 'bg-red-600 border-red-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-300'}">DOWN</button>
-              </div>
-            </div>`;
-        });
-        box.innerHTML = html + '</div>';
-        list.appendChild(box);
-      });
-    }
-
-    function renderRouteDrawer() {
-      document.getElementById('route-buttons-list').innerHTML = routeDefinitions.map(r => {
-        const isActive = !!activeRoutes[r.id];
-        return `
-          <div class="flex items-center justify-between gap-2 p-1.5 rounded border ${isActive ? 'bg-amber-950/50 border-amber-400/80' : 'bg-slate-900/90 border-slate-700'}">
-            <div class="leading-tight">
-              <div class="font-bold ${isActive ? 'text-amber-300' : 'text-sky-200'} text-[9.5px]">${r.label}</div>
-              <div class="text-[8px] text-slate-400">Pts: ${Object.entries(r.points).map(([k, v]) => `${k}(${v})`).join(', ')}</div>
-            </div>
-            ${isActive
-              ? `<button onclick="releaseRoute('${r.id}')" class="vdu-btn border-amber-400 bg-amber-900/70 text-amber-100 font-bold">RELEASE</button>`
-              : `<button onclick="setRoute('${r.id}')" class="vdu-btn border-sky-400 bg-sky-900/70 text-sky-100 font-bold">SET ROUTE</button>`}
-          </div>`;
-      }).join('');
-
-      const activeList = document.getElementById('active-routes-list');
-      const keys = Object.keys(activeRoutes);
-      activeList.innerHTML = keys.length === 0 ? '<div class="text-slate-400">No routes currently locked.</div>' : keys.map(id => `
-        <div class="flex items-center justify-between py-1 border-b border-slate-800 last:border-0">
-          <span class="text-amber-300 font-bold">${activeRoutes[id].label}</span>
-          <button onclick="releaseRoute('${id}')" class="vdu-btn text-[8px] border-red-400/80 text-red-200">✕</button>
-        </div>`).join('');
-
-      document.getElementById('signal-rows-list').innerHTML = signalList.map(s => {
-        const st = getSignalState(s.id);
-        const isNormal = st.mode === 'NORMAL';
-        const isReverse = st.mode === 'REVERSE';
-        const badgeClass = isNormal ? 'bg-red-600/90 text-white border-red-300' : isReverse ? 'bg-emerald-600/90 text-white border-emerald-300' : st.color === '#38bdf8' ? 'bg-sky-600/90 text-white border-sky-300' : 'bg-amber-500 text-black border-yellow-200';
-        return `
-          <div class="flex flex-col gap-1 p-1.5 rounded border border-slate-700 bg-slate-900/90">
-            <div class="flex items-center justify-between">
-              <button onclick="openSignalModal('${s.id}')" class="text-left font-bold text-cyan-200 hover:text-white flex items-center gap-1.5">
-                <span class="inline-block w-2.5 h-2.5 rounded-full border border-white/60" style="background:${st.color}; box-shadow:0 0 6px ${st.color};"></span>
-                <span>${s.name}</span>
-              </button>
-              <span class="px-1.5 py-0.5 rounded border text-[8px] font-extrabold ${badgeClass}">${st.label}</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button onclick="setSignalAspect('${s.id}', '#ff2a2a', 'NORMAL (RED)')" class="vdu-btn py-1 font-bold text-[8.5px] flex items-center justify-center gap-1 ${isNormal ? 'bg-red-700 border-red-300 text-white' : 'border-red-500/60 text-red-200'}"><span class="led led-sm led-red"></span> NORMAL (RED)</button>
-              <button onclick="setSignalAspect('${s.id}', '#00e676', 'REVERSE (GREEN)')" class="vdu-btn py-1 font-bold text-[8.5px] flex items-center justify-center gap-1 ${isReverse ? 'bg-emerald-700 border-emerald-300 text-white' : 'border-emerald-500/60 text-emerald-200'}"><span class="led led-sm led-green"></span> REVERSE (GREEN)</button>
-            </div>
-          </div>`;
-      }).join('');
-      updateRouteCounts();
-    }
-
-    function updateMultiLampSignal(sigId, colorHex) {
-      const lamps = document.querySelectorAll(`.sig-lamp[data-sig="${sigId}"]`);
-      if (!lamps.length) return;
-      lamps.forEach(l => { l.setAttribute('fill', '#1e293b'); l.style.filter = 'none'; });
-
-      const c = colorHex.toLowerCase();
-      const setOn = (lampKey, hex) => {
-        const el = document.querySelector(`.sig-lamp[data-sig="${sigId}"][data-lamp="${lampKey}"]`);
-        if (el) { el.setAttribute('fill', hex); el.style.filter = `drop-shadow(0 0 4px ${hex})`; }
-      };
-
-      if (sigId === 'OV7') {
-        if (c === '#00e676') setOn('L2', '#00e676');
-        else if (c === '#ffd600' || c === '#ffea00') setOn('L2', '#ffd600');
-        else setOn('L1', c === '#38bdf8' ? '#38bdf8' : '#ff2a2a');
-        return;
-      }
-
-      if (sigId === 'G11D' || sigId === 'G11ID/1D' || sigId === '1ID') {
-        if (c === '#00e676') setOn('L3', '#00e676');
-        else if (c === '#ffea00') { setOn('L2', '#ffd600'); setOn('L3', '#ffd600'); }
-        else if (c === '#ffd600') setOn('L2', '#ffd600');
-        else setOn('L1', c === '#38bdf8' ? '#38bdf8' : '#ff2a2a');
-        return;
-      }
-
-      if (sigId === 'G11') {
-        if (c === '#00e676') setOn('L4', '#00e676');
-        else if (c === '#ffea00') { setOn('L2', '#ffd600'); setOn('L3', '#ffd600'); }
-        else if (c === '#ffd600') setOn('L2', '#ffd600');
-        else setOn('L1', c === '#38bdf8' ? '#38bdf8' : '#ff2a2a');
-        return;
-      }
-
-      if (sigId === 'KGZ 24D') {
-        if (c === '#ffea00') { setOn('Y1', '#ffd600'); setOn('Y2', '#ffd600'); }
-        else if (c === '#ffd600') { setOn('Y1', '#ffd600'); }
-        else if (c === '#00e676') { setOn('G', '#00e676'); }
-        else if (c === '#ff2a2a') { setOn('Y1', '#ff2a2a'); }
-        else if (c === '#38bdf8') { setOn('Y1', '#38bdf8'); setOn('Y2', '#38bdf8'); }
-        return;
-      }
-
-      if (c === '#ff2a2a') setOn('R', '#ff2a2a');
-      else if (c === '#ffd600') setOn('Y', '#ffd600');
-      else if (c === '#ffea00') { setOn('R', '#ffd600'); setOn('Y', '#ffd600'); }
-      else if (c === '#00e676') setOn('G', '#00e676');
-      else if (c === '#38bdf8') setOn('Y', '#38bdf8');
-    }
-
-    function getSignalState(sigId) {
-      const dot = document.querySelector(`.sig-dot[data-sig="${sigId}"]`);
-      const color = dot ? (dot.getAttribute('fill') || '#ff2a2a').toLowerCase() : '#ff2a2a';
-      if (color === '#ff2a2a') return { mode: 'NORMAL', label: 'NORMAL', full: 'NORMAL (RED)', color };
-      if (color === '#00e676') return { mode: 'REVERSE', label: 'REVERSE', full: 'REVERSE (GREEN)', color };
-      if (color === '#ffd600') return { mode: 'CAUTION', label: 'YELLOW', full: 'YELLOW (CAUTION)', color };
-      if (color === '#ffea00') return { mode: 'CAUTION', label: '2-YELLOW', full: 'DOUBLE YELLOW', color };
-      if (color === '#38bdf8') return { mode: 'CO', label: 'CALLING ON', full: 'CALLING ON (CO)', color };
-      return { mode: 'NORMAL', label: 'NORMAL', full: 'NORMAL (RED)', color };
-    }
-
-    function openSignalModal(sigId) {
-      if (!checkSim()) return;
-      selectedSignal = sigId;
-      const info = signalList.find(s => s.id === sigId) || { id: sigId, name: sigId };
-      const st = getSignalState(sigId);
-      document.getElementById('sig-modal-title').textContent = `SIGNAL ${info.id}`;
-      document.getElementById('sig-modal-subtitle').textContent = info.name;
-      const badge = document.getElementById('sig-modal-status-badge');
-      badge.textContent = st.full;
-      badge.className = `px-2 py-0.5 rounded text-[10px] font-extrabold border ${
-        st.mode === 'NORMAL' ? 'bg-red-600/90 text-white border-red-300' :
-        st.mode === 'REVERSE' ? 'bg-emerald-600/90 text-white border-emerald-300' :
-        st.color === '#38bdf8' ? 'bg-sky-600/90 text-white border-sky-300' :
-        'bg-amber-500 text-black border-yellow-200'
-      }`;
-      const backdrop = document.getElementById('signal-modal-backdrop');
-      backdrop.classList.remove('hidden');
-      backdrop.classList.add('flex');
-    }
-
-    function closeSignalModal() {
-      const backdrop = document.getElementById('signal-modal-backdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
-    }
-
-    document.getElementById('sig-modal-close').addEventListener('click', closeSignalModal);
-    document.getElementById('signal-modal-backdrop').addEventListener('click', e => { if (e.target.id === 'signal-modal-backdrop') closeSignalModal(); });
-    document.getElementById('sig-modal-btn-normal').addEventListener('click', () => { setSignalAspect(selectedSignal, '#ff2a2a', 'NORMAL (RED)'); openSignalModal(selectedSignal); });
-    document.getElementById('sig-modal-btn-reverse').addEventListener('click', () => { setSignalAspect(selectedSignal, '#00e676', 'REVERSE (GREEN)'); openSignalModal(selectedSignal); });
-    document.getElementById('sig-modal-btn-yellow').addEventListener('click', () => { setSignalAspect(selectedSignal, '#ffd600', 'YELLOW (CAUTION)'); openSignalModal(selectedSignal); });
-    document.getElementById('sig-modal-btn-dyellow').addEventListener('click', () => { setSignalAspect(selectedSignal, '#ffea00', 'DOUBLE YELLOW'); openSignalModal(selectedSignal); });
-    document.getElementById('sig-modal-btn-co').addEventListener('click', () => { setSignalAspect(selectedSignal, '#38bdf8', 'CALLING ON (CO)'); openSignalModal(selectedSignal); });
-
-    function setSignalAspect(sigId, colorHex, aspectName) {
-      if (!checkSim()) return;
-      const dot = document.querySelector(`.sig-dot[data-sig="${sigId}"]`);
-      if (dot) {
-        dot.setAttribute('fill', colorHex);
-        dot.style.filter = `drop-shadow(0 0 6px ${colorHex})`;
-        updateMultiLampSignal(sigId, colorHex);
-        logEvent(`Signal ${sigId} → ${aspectName}`);
-        showToast(`Signal ${sigId} → ${aspectName}`, colorHex === '#ff2a2a' ? 'error' : 'success');
-        renderRouteDrawer();
-      }
-    }
-
-    function setRoute(routeId) {
-      if (!checkSim()) return;
-      const route = routeDefinitions.find(r => r.id === routeId);
-      if (!route) return;
-      const downTrack = route.tracks.find(name => document.getElementById(`trk-${name}`)?.classList.contains('track-occupied'));
-      if (interlockEnabled && downTrack) {
-        const msg = `Route Blocked: Track Circuit ${downTrack} is DOWN!`;
-        logEvent(msg); showToast(msg, 'error'); return;
-      }
-      Object.entries(route.points).forEach(([pt, st]) => { setPoint(Number(pt), st, true); lockedPoints[Number(pt)] = routeId; });
-      route.tracks.forEach(name => {
-        const el = document.getElementById(`trk-${name}`);
-        if (el && !el.classList.contains('track-occupied')) setTrackState(name, 'route');
-      });
-      const sigDot = document.querySelector(`.sig-dot[data-sig="${route.entrySig}"]`);
-      if (sigDot) {
-        sigDot.setAttribute('fill', route.aspect);
-        sigDot.style.filter = `drop-shadow(0 0 6px ${route.aspect})`;
-        updateMultiLampSignal(route.entrySig, route.aspect);
-      }
-      activeRoutes[routeId] = route;
-      renderPoints(); renderRouteDrawer();
-      logEvent(`ROUTE LOCKED: ${route.label}`);
-      showToast(`Route Locked: ${route.label}`, 'success');
-    }
-
-    function releaseRoute(routeId) {
-      if (!checkSim()) return;
-      const route = activeRoutes[routeId];
-      if (!route) return;
-      route.tracks.forEach(name => {
-        const el = document.getElementById(`trk-${name}`);
-        if (el?.classList.contains('track-route')) setTrackState(name, 'clear');
-      });
-      Object.keys(route.points).forEach(pt => { if (lockedPoints[Number(pt)] === routeId) delete lockedPoints[Number(pt)]; });
-      const sigDot = document.querySelector(`.sig-dot[data-sig="${route.entrySig}"]`);
-      if (sigDot) {
-        sigDot.setAttribute('fill', '#ff2a2a');
-        sigDot.style.filter = 'drop-shadow(0 0 6px #ff2a2a)';
-        updateMultiLampSignal(route.entrySig, '#ff2a2a');
-      }
-      delete activeRoutes[routeId];
-      renderPoints(); renderRouteDrawer();
-      logEvent(`Route Released: ${route.label}`);
-      showToast(`Route Released: ${route.id}`, 'warn');
-    }
-
-    function cancelAllRoutes() {
-      if (!checkSim()) return;
-      const ids = Object.keys(activeRoutes);
-      if (!ids.length) { showToast('No active routes to release.', 'info'); return; }
-      ids.forEach(id => releaseRoute(id));
-    }
-
-    document.getElementById('interlock-toggle').addEventListener('click', () => {
-      interlockEnabled = !interlockEnabled;
-      document.getElementById('interlock-led').className = interlockEnabled ? 'led led-sm led-green' : 'led led-sm led-yellow led-flash-yellow';
-      document.getElementById('interlock-status').textContent = interlockEnabled ? 'ON' : 'BYPASS';
-      showToast(interlockEnabled ? 'Interlocking ENABLED' : 'WARNING: Interlocking BYPASSED', interlockEnabled ? 'success' : 'warn');
-    });
-
-    document.getElementById('door-status-box').addEventListener('click', () => {
-      if (!checkSim()) return;
-      const openLed = document.getElementById('led-door-open');
-      const closeLed = document.getElementById('led-door-close');
-      if (closeLed.classList.contains('led-green')) {
-        closeLed.className = 'led led-sm'; openLed.className = 'led led-sm led-red led-flash-red';
-        logEvent('ALERT: Relay Room Door OPENED.'); showToast('Relay Room Door OPENED!', 'error');
+    function renderLcGate() {
+      const top = document.getElementById('lc-boom-top');
+      const bot = document.getElementById('lc-boom-bot');
+      const bg = document.getElementById('lc-badge-bg');
+      const txt = document.getElementById('lc-status-txt');
+      if (lcGateClosed) {
+        if (top) { top.setAttribute('stroke', '#ef4444'); top.setAttribute('y2', '117'); }
+        if (bot) { bot.setAttribute('stroke', '#ef4444'); bot.setAttribute('y2', '228'); }
+        if (bg) bg.setAttribute('stroke', '#ef4444');
+        if (txt) { txt.textContent = 'CLOSED'; txt.setAttribute('fill', '#fca5a5'); }
       } else {
-        openLed.className = 'led led-sm'; closeLed.className = 'led led-sm led-green';
-        logEvent('Relay Room Door CLOSED.'); showToast('Relay Room Door CLOSED', 'success');
+        if (top) { top.setAttribute('stroke', '#22c55e'); top.setAttribute('y2', '96'); }
+        if (bot) { bot.setAttribute('stroke', '#22c55e'); bot.setAttribute('y2', '249'); }
+        if (bg) bg.setAttribute('stroke', '#22c55e');
+        if (txt) { txt.textContent = 'OPEN'; txt.setAttribute('fill', '#86efac'); }
       }
-    });
-
-    function toggleLed(id, cls, name) { if (!checkSim()) return; const a = document.getElementById(id).classList.toggle(cls); logEvent(`${name}: ${a ? 'ON' : 'OFF'}.`); }
-    function toggleLedEl(el, cls, name) { if (!checkSim()) return; const a = el.classList.toggle(cls); logEvent(`${name}: ${a ? 'ACTIVE' : 'INACTIVE'}.`); }
-    function togglePanelBtn(btnId, ledId, name) {
-      if (!checkSim()) return;
-      const active = document.getElementById(ledId).classList.toggle('led-yellow');
-      logEvent(`${name} ${active ? 'ACTIVATED' : 'RESET'}.`);
-      showToast(`${name}: ${active ? 'ON' : 'OFF'}`, active ? 'warn' : 'info');
-    }
-    function toggleMsdac(el, name) {
-      if (!checkSim()) return;
-      if (el.classList.contains('led-green')) { el.classList.replace('led-green','led-red'); logEvent(`${name}: OCCUPIED.`); }
-      else { el.classList.remove('led-red'); el.classList.add('led-green'); logEvent(`${name}: CLEAR.`); }
     }
 
-    function startEmergencyTimer(key) {
-      if (!checkSim()) return;
-      const disp = document.getElementById(`timer-err-${key}`);
-      const led = document.getElementById(`led-err-${key}`);
-      if (timers[key]) {
-        clearInterval(timers[key]); timers[key] = null; timerVals[key] = 0;
-        disp.textContent = '000s'; led.className = 'led led-sm';
-        logEvent(`Emergency Release ${key.toUpperCase()} CANCELLED.`); return;
-      }
-      timerVals[key] = 120;
-      led.className = 'led led-sm led-yellow led-flash-yellow';
-      disp.textContent = '120s';
-      logEvent(`Emergency Release ${key.toUpperCase()} STARTED (120s).`);
-      timers[key] = setInterval(() => {
-        timerVals[key]--;
-        disp.textContent = `${String(timerVals[key]).padStart(3,'0')}s`;
-        if (timerVals[key] <= 0) {
-          clearInterval(timers[key]); timers[key] = null;
-          led.className = 'led led-sm led-green';
-          logEvent(`Emergency Release ${key.toUpperCase()} COMPLETED.`);
+    // =========================================================
+    // TRACKS
+    // =========================================================
+    function cycleTrack(id) {
+      const order = ['normal', 'red', 'yellow'];
+      const next = order[(order.indexOf(trackState[id]) + 1) % order.length];
+      trackState[id] = next;
+      const el = document.getElementById('trk-' + id);
+      if (el) el.setAttribute('stroke', next === 'red' ? '#ef4444' : next === 'yellow' ? '#facc15' : '#ffffff');
+      updateTrackBadge();
+      if (!document.getElementById('track-drawer').classList.contains('hidden')) renderTrackDrawer();
+    }
+    function updateTrackBadge() {
+      const cnt = Object.values(trackState).filter(s => s !== 'normal').length;
+      document.getElementById('track-fault-badge').textContent = cnt;
+    }
+    function openTrackDrawer() {
+      renderTrackDrawer();
+      document.getElementById('track-drawer').classList.remove('hidden');
+    }
+    function closeTrackDrawer() { document.getElementById('track-drawer').classList.add('hidden'); }
+    function renderTrackDrawer() {
+      const list = document.getElementById('track-drawer-list');
+      list.innerHTML = trackIds.map(id => {
+        const s = trackState[id];
+        const cls = s === 'red' ? 'border-rose-500 bg-rose-950/60 text-rose-300' : s === 'yellow' ? 'border-amber-400 bg-amber-950/60 text-amber-200' : 'border-slate-700 bg-slate-900/70 text-slate-200';
+        return `<button onclick="cycleTrack('${id}')" class="px-2.5 py-2 rounded-lg border text-xs font-bold mono flex items-center justify-between ${cls}"><span>${id}</span><span class="uppercase text-[10px]">${s}</span></button>`;
+      }).join('');
+    }
+
+    // =========================================================
+    // POINTS (4s TRANSIT)
+    // =========================================================
+    function setPointTarget(id, target) {
+      if (pointTimers[id] || pointState[id] === target) return;
+      pointState[id] = 'T';
+      updatePointVisual(id);
+      renderPointPanels();
+      let left = 4;
+      pointTimers[id] = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(pointTimers[id]);
+          delete pointTimers[id];
+          pointState[id] = target;
+          updatePointVisual(id);
+          renderPointPanels();
+          showToast(`Point ${id} locked ${target === 'N' ? 'NORMAL' : 'REVERSE'}`);
         }
       }, 1000);
     }
-
-    function renderCrankHandles() {
-      document.getElementById('crank-handle-rows').innerHTML = crankGroups.map(g => `
-        <div class="grid grid-cols-4 items-center">
-          <span class="text-slate-300">${g.id}</span>
-          <span class="text-amber-200 font-bold">${g.pts}</span>
-          <span class="led led-sm mx-auto interactive ${g.state === 'FREE' ? 'led-green' : ''}" onclick="setCrank(${g.id},'FREE')"></span>
-          <span class="led led-sm mx-auto interactive ${g.state === 'LOCK' ? 'led-red' : ''}" onclick="setCrank(${g.id},'LOCK')"></span>
-        </div>`).join('');
+    function cyclePointState(id) {
+      const target = pointState[id] === 'N' ? 'R' : 'N';
+      setPointTarget(id, target);
     }
-    function setCrank(id, state) {
-      if (!checkSim()) return;
-      const g = crankGroups.find(x => x.id === id);
-      if (g) { g.state = state; renderCrankHandles(); logEvent(`Crank Handle Group ${id} (${g.pts}) → ${state}.`); }
+    function updatePointVisual(id) {
+      const line = document.getElementById('pt-line-' + id);
+      const lbl = document.getElementById('pt-lbl-' + id);
+      const s = pointState[id];
+      const color = s === 'T' ? '#f59e0b' : s === 'R' ? '#22c55e' : '#94a3b8';
+      if (line) line.setAttribute('stroke', color);
+      if (lbl) lbl.setAttribute('fill', s === 'T' ? '#fbbf24' : '#4ade80');
+    }
+    function renderPointPanels() {
+      const build = id => {
+        const s = pointState[id];
+        const bCls = s === 'T' ? 'bg-amber-500/15 border-amber-400/70' : s === 'R' ? 'bg-emerald-500/15 border-emerald-400/70' : 'bg-slate-900/80 border-slate-600';
+        const nCls = s === 'N' ? 'bg-emerald-500 text-slate-950 border-emerald-300 shadow-[0_0_8px_#10b981]' : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700';
+        const cCls = s === 'T' ? 'bg-amber-400 text-slate-950 border-amber-200 animate-pulse shadow-[0_0_8px_#f59e0b]' : 'bg-slate-800 text-slate-400 border-slate-600';
+        const rCls = s === 'R' ? 'bg-cyan-400 text-slate-950 border-cyan-200 shadow-[0_0_8px_#22d3ee]' : 'bg-slate-800 text-slate-300 border-slate-600 hover:bg-slate-700';
+        return `<div class="p-2 rounded-xl border text-center flex flex-col gap-1.5 ${bCls}">
+          <div class="text-xs font-extrabold mono text-slate-100">PT ${id}</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button onclick="setPointTarget('${id}','N')" class="py-1 rounded-md border text-[10px] font-extrabold ${nCls}">N</button>
+            <button onclick="cyclePointState('${id}')" class="py-1 rounded-md border text-[10px] font-extrabold ${cCls}">C</button>
+            <button onclick="setPointTarget('${id}','R')" class="py-1 rounded-md border text-[10px] font-extrabold ${rCls}">R</button>
+          </div>
+        </div>`;
+      };
+      document.getElementById('west-points-panel').innerHTML = ['50','51','53'].map(build).join('');
+      document.getElementById('east-points-panel').innerHTML = ['62','64','65'].map(build).join('');
     }
 
-    /* STRICT NO-GREEN TRACK CLICK CYCLE: Normal -> Red (DOWN) -> Yellow (Route) -> Normal */
-    document.querySelectorAll('.track-seg').forEach(seg => {
-      seg.addEventListener('click', () => {
-        if (!checkSim()) return;
-        const name = seg.getAttribute('data-name') || 'TRACK';
-        if (seg.classList.contains('track-clear')) {
-          setTrackState(name, 'down');
-          logEvent(`Track ${name}: DOWN (Red).`);
-        } else if (seg.classList.contains('track-occupied')) {
-          setTrackState(name, 'route');
-          logEvent(`Track ${name}: ROUTE SET (Yellow).`);
+    // =========================================================
+    // SIGNALS RENDERING
+    // =========================================================
+    function renderAllSignals() {
+      Object.keys(signalDefs).forEach(k => updateSignalSvg(k));
+      renderSignal1B();
+      renderRouteIndicator1A();
+      renderSignal32B();
+      renderRouteIndicator32A();
+    }
+
+    function updateSignalSvg(name) {
+      const def = signalDefs[name];
+      if (!def) return;
+      const a = def.aspect;
+      const off = '#334155', red = '#ef4444', grn = '#22c55e', yel = '#facc15';
+      const set = (n, c) => {
+        const el = document.getElementById(`${def.svgId}-l${n}`);
+        if (el) el.setAttribute('fill', c);
+      };
+
+      if (def.lamps === 4) {
+        if (name === 'MMK 25/32D') {
+          // UP line orientation: pole on RIGHT (bottom) -> l4=Red, l3=Yellow, l2=Green, l1=Yellow
+          set(4, a === 'R' ? red : off);
+          set(3, (a === 'Y' || a === 'YY') ? yel : off);
+          set(2, a === 'G' ? grn : off);
+          set(1, a === 'YY' ? yel : off);
         } else {
-          setTrackState(name, 'clear');
-          logEvent(`Track ${name}: UP / NORMAL (Clear).`);
+          set(1, a === 'R' ? red : off);
+          set(2, (a === 'Y' || a === 'YY') ? yel : off);
+          set(3, a === 'G' ? grn : off);
+          set(4, a === 'YY' ? yel : off);
         }
-        updateFaultCounts();
-      });
-    });
-
-    /* Click handlers for all signals (including 3-aspect horizontal heads) */
-    document.querySelectorAll('.sig-group').forEach(grp => {
-      grp.addEventListener('click', () => openSignalModal(grp.getAttribute('data-sig')));
-    });
-
-    function renderPoints() {
-      const west = document.getElementById('points-west');
-      const east = document.getElementById('points-east');
-      west.innerHTML = ''; east.innerHTML = '';
-      [50, 51, 53].forEach(pt => west.appendChild(createPointWidget(pt)));
-      [62, 64, 65].forEach(pt => east.appendChild(createPointWidget(pt)));
-    }
-
-    function createPointWidget(pt) {
-      const st = pointStates[pt], tr = pointTransit[pt], fl = pointFailState[pt], lk = !!lockedPoints[pt];
-      const div = document.createElement('div');
-      div.className = `flex flex-col items-center gap-0.5 ${lk ? 'pt-locked' : ''}`;
-      let statusBadge = '';
-      if (fl) statusBadge = `<div class="text-[6.5px] font-extrabold text-red-400 animate-pulse">FLASH/FAIL</div>`;
-      else if (tr) statusBadge = `<div class="text-[6.5px] font-extrabold text-yellow-300">MOV ${pointCountdown[pt]}s</div>`;
-      div.innerHTML = `
-        <div class="flex gap-1 text-[7px] text-slate-400"><span>N</span><span>C</span><span>R</span></div>
-        <div class="flex gap-1">
-          <span class="led led-sm interactive ${fl ? 'led-flash-red' : (tr ? 'led-flash-yellow' : (st === 'N' ? 'led-green' : ''))}" onclick="setPoint(${pt},'N')"></span>
-          <span class="led led-sm interactive ${st === 'C' && !tr && !fl ? 'led-white' : ''}" onclick="setPoint(${pt},'C')"></span>
-          <span class="led led-sm interactive ${fl ? 'led-flash-red' : (tr ? 'led-flash-yellow' : (st === 'R' ? 'led-yellow' : ''))}" onclick="setPoint(${pt},'R')"></span>
-        </div>
-        <div class="font-bold ${fl ? 'text-red-400' : (tr ? 'text-yellow-300' : (lk ? 'text-amber-300' : 'text-cyan-200'))} text-[8.5px]">${lk ? '🔒' : ''}${pt}</div>
-        ${statusBadge}`;
-      return div;
-    }
-
-    function togglePointFailMode() {
-      if (!checkSim()) return;
-      pointFailMode = !pointFailMode;
-      const topBtn = document.getElementById('pt-fail-toggle');
-      const topLed = document.getElementById('pt-fail-led');
-      const topTxt = document.getElementById('pt-fail-status');
-      const quickBtn = document.getElementById('quick-pt-fail-btn');
-
-      if (pointFailMode) {
-        topBtn.className = 'vdu-btn flex items-center gap-1 text-[10px] font-bold bg-red-950/90 border-red-400 text-red-200';
-        topLed.className = 'led led-sm led-red led-flash-red';
-        topTxt.textContent = 'PT FAIL: ON (FLASH)';
-        if (quickBtn) { quickBtn.className = 'vdu-btn bg-red-950/90 border-red-400 text-red-200 font-bold'; quickBtn.textContent = '⚡ PT FAIL: ON (FLASH)'; }
-        logEvent('PT FAIL MODE ENABLED: Points will not set and will flash continuously.');
-        showToast('PT FAIL MODE ON: Points will flash!', 'error');
+      } else if (def.lamps === 3) {
+        if (name === '1A' || name === '32A') {
+          set(1, a === 'R' ? red : off);
+          set(2, a === 'G' ? grn : off);
+          set(3, a === 'Y' ? yel : off);
+        } else if (name === '25/G12D') {
+          // UP line orientation: pole on RIGHT (bottom) -> l3=Red, l2=Green, l1=Yellow
+          set(3, a === 'R' ? red : off);
+          set(2, a === 'G' ? grn : off);
+          set(1, a === 'Y' ? yel : off);
+        } else if (name === '32ID') {
+          // UP line orientation: pole on RIGHT (bottom) -> l3=Yellow, l2=Green, l1=Yellow (NO Red)
+          set(3, (a === 'Y' || a === 'YY') ? yel : off);
+          set(2, a === 'G' ? grn : off);
+          set(1, a === 'YY' ? yel : off);
+        } else {
+          set(1, (a === 'Y' || a === 'YY') ? yel : off);
+          set(2, a === 'G' ? grn : off);
+          set(3, a === 'YY' ? yel : off);
+        }
       } else {
-        topBtn.className = 'vdu-btn flex items-center gap-1 text-[10px] font-bold border-slate-500 text-slate-200';
-        topLed.className = 'led led-sm';
-        topTxt.textContent = 'PT FAIL: OFF';
-        if (quickBtn) { quickBtn.className = 'vdu-btn border-slate-500 text-slate-200 font-bold'; quickBtn.textContent = '⚡ PT FAIL: OFF'; }
-        logEvent('PT FAIL MODE DISABLED: Normal 4s point operation restored.');
-        showToast('PT FAIL MODE OFF: Click failed point to recover (4s).', 'success');
+        if (name === '1ID') {
+          set(1, a === 'Y' ? yel : off);
+          set(2, a === 'G' ? grn : off);
+        } else if (name === 'KGZ 24ID') {
+          // UP line orientation: pole on RIGHT (bottom) -> l2=Yellow, l1=Green
+          set(2, a === 'Y' ? yel : off);
+          set(1, a === 'G' ? grn : off);
+        } else if (name === 'G12' || name === 'G22') {
+          // UP line orientation: pole on RIGHT (bottom) -> l2=Red, l1=Green
+          set(2, a === 'R' ? red : off);
+          set(1, a === 'G' ? grn : off);
+        } else {
+          set(1, a === 'R' ? red : off);
+          set(2, a === 'G' ? grn : off);
+        }
       }
     }
 
-    function clearPointTimers(pt) {
-      if (pointTimers[pt]) { clearTimeout(pointTimers[pt]); delete pointTimers[pt]; }
-      if (pointIntervals[pt]) { clearInterval(pointIntervals[pt]); delete pointIntervals[pt]; }
+    // 1A / 1B INTERLOCKING
+    function renderSignal1B() {
+      const el = document.getElementById('sig-1B-lamp');
+      if (el) el.setAttribute('fill', sig1BOn ? '#facc15' : '#334155');
     }
-
-    function setPoint(pt, state, skipTransit = false) {
-      if (!checkSim()) return;
-      if (pointTransit[pt] && !pointFailState[pt]) return;
-      if (!skipTransit && lockedPoints[pt]) { showToast(`Point ${pt} locked by ${lockedPoints[pt]}`, 'warn'); return; }
-      if (interlockEnabled && !skipTransit && state !== 'C') {
-        const occ = (pointTracks[pt] || []).find(id => document.getElementById(id)?.classList.contains('track-occupied'));
-        if (occ) { showToast(`LOCKED: Point ${pt} blocked — ${occ.replace('trk-','')} is DOWN`, 'error'); return; }
-      }
-      const line = document.getElementById(`pt-line-${pt}`);
-      const lbl = document.getElementById(`pt-lbl-${pt}`);
-      const apply = () => {
-        clearPointTimers(pt);
-        pointStates[pt] = state; pointTransit[pt] = false; pointFailState[pt] = false; pointCountdown[pt] = 0;
-        line.classList.remove('pt-line-transit', 'pt-line-fail');
-        if (state === 'N') { line.setAttribute('stroke','#475569'); line.setAttribute('stroke-dasharray','6 4'); lbl.setAttribute('fill','#00e676'); }
-        else if (state === 'R') { line.setAttribute('stroke','#ffd600'); line.setAttribute('stroke-dasharray','none'); lbl.setAttribute('fill','#ffd600'); }
-        else { line.setAttribute('stroke','#e2e8f0'); line.setAttribute('stroke-dasharray','3 3'); lbl.setAttribute('fill','#ffffff'); }
-        renderPoints();
+    function renderRouteIndicator1A() {
+      const c = document.getElementById('ri-1a-common');
+      const setArm = (prefix, on, fault) => {
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById(`${prefix}${i}`);
+          if (el) el.setAttribute('fill', (on && (!fault || i === 1)) ? '#f8fafc' : '#334155');
+        }
       };
-      if (skipTransit || (pointStates[pt] === state && !pointFailState[pt]) || state === 'C') { apply(); return; }
+      if (c) c.setAttribute('fill', routeInd1A !== 'OFF' ? '#f8fafc' : '#334155');
+      setArm('ri-1a-l', routeInd1A === 'LEFT', fault3Led1A);
+      setArm('ri-1a-r', routeInd1A === 'RIGHT', fault3Led1A);
+    }
+    function toggleSignal1B() {
+      sig1BOn = !sig1BOn;
+      if (sig1BOn) {
+        signalDefs['1A'].aspect = fault3Led1A ? 'OFF' : 'R';
+        showToast(fault3Led1A ? '1B ON • 1A RED OFF (3-LED Fault)' : '1B Calling-On ON • 1A forced RED');
+      } else {
+        signalDefs['1A'].aspect = 'R';
+      }
+      updateSignalSvg('1A');
+      renderSignal1B();
+    }
+    function setRouteIndicator1A(dir) {
+      routeInd1A = dir;
+      if (dir === 'LEFT') {
+        pointState['53'] = 'R'; pointState['50'] = 'N';
+        updatePointVisual('53'); updatePointVisual('50'); renderPointPanels();
+      } else if (dir === 'RIGHT') {
+        pointState['50'] = 'R';
+        updatePointVisual('50'); renderPointPanels();
+      }
+      if (dir !== 'OFF') {
+        if (fault3Led1A) {
+          signalDefs['1A'].aspect = sig1BOn ? 'OFF' : 'R';
+          showToast('3-LED Fault: 1A Yellow blocked — use 1B');
+        } else {
+          signalDefs['1A'].aspect = 'Y';
+          sig1BOn = true;
+        }
+      } else {
+        signalDefs['1A'].aspect = 'R';
+        sig1BOn = false;
+      }
+      renderRouteIndicator1A();
+      updateSignalSvg('1A');
+      renderSignal1B();
+      if (activeModalSignal === '1A') openSignalModal('1A');
+    }
+    function toggleFault3Led1A() {
+      fault3Led1A = !fault3Led1A;
+      if (fault3Led1A && routeInd1A !== 'OFF') {
+        signalDefs['1A'].aspect = sig1BOn ? 'OFF' : 'R';
+      } else if (!fault3Led1A && routeInd1A !== 'OFF') {
+        signalDefs['1A'].aspect = 'Y';
+      }
+      renderRouteIndicator1A();
+      updateSignalSvg('1A');
+      if (activeModalSignal === '1A') openSignalModal('1A');
+    }
 
-      clearPointTimers(pt);
-      pointFailState[pt] = false; pointTransit[pt] = true; pointCountdown[pt] = 4;
-      line.classList.remove('pt-line-fail'); line.classList.add('pt-line-transit'); lbl.setAttribute('fill', '#ffd600');
-      renderPoints();
+    // 32A / 32B INTERLOCKING
+    function renderSignal32B() {
+      const el = document.getElementById('sig-32B-lamp');
+      if (el) el.setAttribute('fill', sig32BOn ? '#facc15' : '#334155');
+    }
+    function renderRouteIndicator32A() {
+      const c = document.getElementById('ri-32a-common');
+      const on = routeInd32A === 'RD1';
+      if (c) c.setAttribute('fill', on ? '#f8fafc' : '#334155');
+      for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById(`ri-32a-r${i}`);
+        if (el) el.setAttribute('fill', (on && (!fault3Led32A || i === 1)) ? '#f8fafc' : '#334155');
+      }
+    }
+    function toggleSignal32B() {
+      sig32BOn = !sig32BOn;
+      signalDefs['32A'].aspect = sig32BOn ? (fault3Led32A ? 'OFF' : 'R') : 'R';
+      updateSignalSvg('32A');
+      renderSignal32B();
+    }
+    function setRouteIndicator32A(dir) {
+      routeInd32A = dir;
+      if (dir === 'RD1') {
+        pointState['62'] = 'R'; pointState['65'] = 'N';
+        updatePointVisual('62'); updatePointVisual('65'); renderPointPanels();
+        signalDefs['32A'].aspect = fault3Led32A ? (sig32BOn ? 'OFF' : 'R') : 'Y';
+        if (!fault3Led32A) sig32BOn = true;
+      } else {
+        signalDefs['32A'].aspect = 'R';
+        sig32BOn = false;
+      }
+      renderRouteIndicator32A();
+      updateSignalSvg('32A');
+      renderSignal32B();
+      if (activeModalSignal === '32A') openSignalModal('32A');
+    }
+    function toggleFault3Led32A() {
+      fault3Led32A = !fault3Led32A;
+      if (fault3Led32A && routeInd32A === 'RD1') signalDefs['32A'].aspect = sig32BOn ? 'OFF' : 'R';
+      else if (!fault3Led32A && routeInd32A === 'RD1') signalDefs['32A'].aspect = 'Y';
+      renderRouteIndicator32A();
+      updateSignalSvg('32A');
+      if (activeModalSignal === '32A') openSignalModal('32A');
+    }
 
-      if (pointFailMode) {
-        logEvent(`Point ${pt} operating to ${state === 'N' ? 'NORMAL' : 'REVERSE'} (PT FAIL active)...`);
-        pointIntervals[pt] = setInterval(() => {
-          pointCountdown[pt]--;
-          if (pointCountdown[pt] <= 0) { clearInterval(pointIntervals[pt]); delete pointIntervals[pt]; }
-          renderPoints();
-        }, 1000);
-        pointTimers[pt] = setTimeout(() => {
-          pointTransit[pt] = false; pointFailState[pt] = true; pointCountdown[pt] = 0;
-          line.classList.remove('pt-line-transit'); line.classList.add('pt-line-fail'); lbl.setAttribute('fill', '#ff2a2a');
-          renderPoints();
-          logEvent(`FAULT: Point ${pt} FAILED to set — flashing continuously.`);
-          showToast(`Point ${pt} FAIL / NO-SET (Flashing)`, 'error');
-        }, 4000);
-        return;
+    // =========================================================
+    // SIGNAL MODAL
+    // =========================================================
+    const aspectMeta = {
+      'R':  { label: 'DANGER (RED)',        cls: 'bg-rose-600 hover:bg-rose-500 text-white' },
+      'Y':  { label: 'CAUTION (YELLOW)',    cls: 'bg-amber-500 hover:bg-amber-400 text-slate-950' },
+      'YY': { label: 'DOUBLE YELLOW (YY)',  cls: 'bg-yellow-400 hover:bg-yellow-300 text-slate-950' },
+      'G':  { label: 'PROCEED (GREEN)',     cls: 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' },
+      'OFF':{ label: 'ALL LAMPS OFF (1B)',  cls: 'bg-slate-700 text-slate-200' }
+    };
+
+    function openSignalModal(name) {
+      const def = signalDefs[name];
+      if (!def) return;
+      activeModalSignal = name;
+      document.getElementById('sig-modal-title').textContent = 'Signal: ' + name;
+      document.getElementById('sig-modal-sub').textContent = def.desc;
+      document.getElementById('sig-modal-current').textContent = (aspectMeta[def.aspect] || {}).label || def.aspect;
+
+      document.getElementById('sig-modal-actions').innerHTML = def.options.map(opt =>
+        `<button onclick="setSignalAspect('${name}','${opt}')" class="px-3 py-2 rounded-xl text-xs font-extrabold ${aspectMeta[opt].cls}">${aspectMeta[opt].label}</button>`
+      ).join('');
+
+      const extra = document.getElementById('sig-modal-extra');
+      if (name === '1A') {
+        extra.innerHTML = `
+          <div class="text-[10px] font-bold text-slate-400 text-center uppercase mt-1">Route Indicator (1 Common + 4 LED)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setRouteIndicator1A('LEFT')" class="py-1.5 rounded-lg text-[10px] font-bold border ${routeInd1A==='LEFT'?'bg-cyan-500/30 border-cyan-400 text-cyan-200':'bg-slate-800 border-slate-600 text-slate-300'}">↖ LEFT (RD-4)</button>
+            <button onclick="setRouteIndicator1A('OFF')" class="py-1.5 rounded-lg text-[10px] font-bold border ${routeInd1A==='OFF'?'bg-slate-600 border-slate-400 text-white':'bg-slate-800 border-slate-600 text-slate-300'}">OFF</button>
+            <button onclick="setRouteIndicator1A('RIGHT')" class="py-1.5 rounded-lg text-[10px] font-bold border ${routeInd1A==='RIGHT'?'bg-cyan-500/30 border-cyan-400 text-cyan-200':'bg-slate-800 border-slate-600 text-slate-300'}">RIGHT (RD-1/2) ↙</button>
+          </div>
+          <button onclick="toggleFault3Led1A()" class="w-full py-1.5 rounded-lg text-[10px] font-extrabold border ${fault3Led1A?'bg-rose-600/30 border-rose-400 text-rose-200':'bg-slate-800 border-slate-600 text-slate-300'}">
+            3 LED FAULT: ${fault3Led1A ? 'ON (NO YELLOW)' : 'OFF'}
+          </button>`;
+      } else if (name === '32A') {
+        extra.innerHTML = `
+          <div class="text-[10px] font-bold text-slate-400 text-center uppercase mt-1">Route Indicator (ROAD-1)</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="setRouteIndicator32A('RD1')" class="py-1.5 rounded-lg text-[10px] font-bold border ${routeInd32A==='RD1'?'bg-cyan-500/30 border-cyan-400 text-cyan-200':'bg-slate-800 border-slate-600 text-slate-300'}">ROAD-1</button>
+            <button onclick="setRouteIndicator32A('OFF')" class="py-1.5 rounded-lg text-[10px] font-bold border ${routeInd32A==='OFF'?'bg-slate-600 border-slate-400 text-white':'bg-slate-800 border-slate-600 text-slate-300'}">OFF</button>
+          </div>
+          <button onclick="toggleFault3Led32A()" class="w-full py-1.5 rounded-lg text-[10px] font-extrabold border ${fault3Led32A?'bg-rose-600/30 border-rose-400 text-rose-200':'bg-slate-800 border-slate-600 text-slate-300'}">
+            3 LED FAULT: ${fault3Led32A ? 'ON (NO YELLOW)' : 'OFF'}
+          </button>`;
+      } else {
+        extra.innerHTML = '';
       }
 
-      logEvent(`Point ${pt} in transit to ${state === 'N' ? 'NORMAL' : 'REVERSE'} (4s)...`);
-      pointIntervals[pt] = setInterval(() => {
-        pointCountdown[pt]--;
-        if (pointCountdown[pt] <= 0) { clearInterval(pointIntervals[pt]); delete pointIntervals[pt]; }
-        renderPoints();
-      }, 1000);
-
-      pointTimers[pt] = setTimeout(() => {
-        apply();
-        logEvent(`Point ${pt} locked in ${state === 'N' ? 'NORMAL' : 'REVERSE'} (4s completed).`);
-        showToast(`Point ${pt} set to ${state === 'N' ? 'NORMAL' : 'REVERSE'}`, 'success');
-      }, 4000);
+      document.getElementById('signal-modal').classList.remove('hidden');
+    }
+    function closeSignalModal() { document.getElementById('signal-modal').classList.add('hidden'); }
+    function setSignalAspect(name, aspect) {
+      if (name === '1A') {
+        if (aspect === 'G' && routeInd1A !== 'OFF') { showToast('Green blocked while Route Indicator is ON'); return; }
+        if (aspect === 'Y' && fault3Led1A) { showToast('Yellow blocked during 3-LED Fault'); return; }
+        if (aspect === 'G' || aspect === 'Y') sig1BOn = false;
+        renderSignal1B();
+      }
+      if (name === '32A') {
+        if (aspect === 'G' && routeInd32A !== 'OFF') { showToast('Green blocked while Route Indicator is ON'); return; }
+        if (aspect === 'Y' && fault3Led32A) { showToast('Yellow blocked during 3-LED Fault'); return; }
+        if (aspect === 'G' || aspect === 'Y') sig32BOn = false;
+        renderSignal32B();
+      }
+      signalDefs[name].aspect = aspect;
+      updateSignalSvg(name);
+      closeSignalModal();
     }
 
-    function cyclePointState(pt) {
-      const order = ['N','R','C'];
-      setPoint(pt, order[(order.indexOf(pointStates[pt]) + 1) % 3]);
+    // =========================================================
+    // UTILS
+    // =========================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
-
-    document.getElementById('reset-yard-btn').addEventListener('click', () => {
-      Object.keys(activeRoutes).forEach(id => delete activeRoutes[id]);
-      Object.keys(lockedPoints).forEach(pt => delete lockedPoints[pt]);
-      document.querySelectorAll('.track-seg').forEach(s => { s.classList.remove('track-occupied','track-route'); s.classList.add('track-clear'); });
-      document.querySelectorAll('.sig-dot').forEach(d => {
-        const sid = d.getAttribute('data-sig');
-        const col = sid === 'KGZ 24D' ? '#ffea00' : (sid === '32B' || sid === '2' ? '#00e676' : '#ff2a2a');
-        d.setAttribute('fill', col);
-        updateMultiLampSignal(sid, col);
+    function resetAll() {
+      trackIds.forEach(id => {
+        trackState[id] = 'normal';
+        const el = document.getElementById('trk-' + id);
+        if (el) el.setAttribute('stroke', '#ffffff');
       });
-      Object.keys(pointStates).forEach(pt => setPoint(Number(pt), 'N', true));
-      renderPoints(); renderRouteDrawer(); updateFaultCounts();
-      logEvent('Yard reset to all-clear normal condition.'); showToast('Yard reset complete.', 'info');
-    });
+      updateTrackBadge();
+      Object.keys(pointState).forEach(id => { pointState[id] = 'N'; updatePointVisual(id); });
+      renderPointPanels();
+      sig1BOn = false; routeInd1A = 'OFF'; fault3Led1A = false;
+      sig32BOn = false; routeInd32A = 'OFF'; fault3Led32A = false;
+      signalDefs['G11D/1D'].aspect = 'YY';
+      signalDefs['G11'].aspect = 'R';
+      signalDefs['1ID'].aspect = 'Y';
+      signalDefs['1A'].aspect = 'R';
+      signalDefs['G22'].aspect = 'R';
+      signalDefs['KGZ 24ID'].aspect = 'Y';
+      signalDefs['KGZ 24D'].aspect = 'YY';
+      signalDefs['G12'].aspect = 'R';
+      signalDefs['25/G12D'].aspect = 'R';
+      signalDefs['4'].aspect = 'R';
+      signalDefs['2'].aspect = 'R';
+      signalDefs['31'].aspect = 'R';
+      signalDefs['30'].aspect = 'R';
+      signalDefs['6'].aspect = 'R';
+      signalDefs['32A'].aspect = 'R';
+      signalDefs['32ID'].aspect = 'Y';
+      signalDefs['MMK 25/32D'].aspect = 'R';
+      renderAllSignals();
+      showToast('Panel Reset to Normal');
+    }
 
-    function updateLiveClock() {
+    function updateClock() {
       const now = new Date();
-      document.getElementById('live-date').textContent = now.toLocaleDateString('en-GB', { day:'2-digit', month:'2-digit', year:'numeric', timeZone:'Asia/Kolkata' });
-      document.getElementById('live-time').textContent = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZone:'Asia/Kolkata' }).replace(/:/g,' : ');
-    }
-    updateLiveClock(); setInterval(updateLiveClock, 1000);
-
-    document.getElementById('sim-toggle').addEventListener('click', () => {
-      simulationMode = !simulationMode;
-      document.body.classList.toggle('sim-active', simulationMode);
-      document.getElementById('sim-led').className = simulationMode ? 'led led-sm led-green' : 'led led-sm led-red';
-      document.getElementById('sim-status').textContent = simulationMode ? 'ON' : 'OFF';
-    });
-
-    function toggleKey(k) {
-      if (!checkSim()) return;
-      keyStates[k] = keyStates[k] === 'IN' ? 'OUT' : 'IN';
-      document.getElementById(`led-${k}-in`).className = keyStates[k] === 'IN' ? 'led led-sm led-green' : 'led led-sm';
-      document.getElementById(`led-${k}-out`).className = keyStates[k] === 'OUT' ? 'led led-sm led-yellow' : 'led led-sm';
-      logEvent(`${k.toUpperCase()} KEY turned ${keyStates[k]}.`);
+      document.getElementById('ist-clock').textContent = now.toLocaleTimeString('en-IN', { hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST';
     }
 
-    function switchActiveVdu(u) {
-      if (!checkSim()) return;
-      document.getElementById('led-vdu-a').className = u === 'A' ? 'led led-green' : 'led led-blue';
-      document.getElementById('led-vdu-b').className = u === 'B' ? 'led led-green' : 'led led-blue';
-      document.getElementById('vdu-active-label').textContent = `UNIT ${u}: ONLINE • HOT STANDBY`;
-    }
-
-    function toggleFailure(el, name) {
-      if (!checkSim()) return;
-      const led = el.querySelector('.led');
-      const active = led.classList.toggle('led-red');
-      led.classList.toggle('led-flash-red', active);
-      showToast(active ? `Alert: ${name}` : `Cleared: ${name}`, active ? 'error' : 'success');
-    }
-
-    /* Initialize multi-lamp signal glows on load */
-    updateMultiLampSignal('OV7', '#ff2a2a');
-    updateMultiLampSignal('G11D', '#00e676');
-    updateMultiLampSignal('G11ID/1D', '#ffd600');
-    updateMultiLampSignal('G11', '#ffd600');
-    updateMultiLampSignal('1ID', '#00e676');
-    updateMultiLampSignal('KGZ 24D', '#ffea00');
-    updateMultiLampSignal('1B', '#ff2a2a');
-    updateMultiLampSignal('1A', '#ff2a2a');
-    updateMultiLampSignal('32B', '#00e676');
-    updateMultiLampSignal('32A', '#ff2a2a');
-
-    renderCrankHandles();
-    renderPoints();
-    updateFaultCounts();
-    renderRouteDrawer();
+    window.onload = function () {
+      renderPointPanels();
+      renderAllSignals();
+      renderLcGate();
+      updateClock();
+      setInterval(updateClock, 1000);
+    };
   </script>
 </body>
 </html>
-```
