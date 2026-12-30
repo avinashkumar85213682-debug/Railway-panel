@@ -9,7 +9,6 @@
     body { background: #0a101d; color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; padding: 8px; }
     .panel-frame { background: #0d1526; border: 1.5px solid #1e3a5f; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 0 24px rgba(0,0,0,0.6); }
 
-    /* Top Header */
     .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; background: #0f1b33; border: 1px solid #1e3a5f; border-radius: 6px; }
     .brand { font-size: 13px; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
     .station-title { font-size: 16px; font-weight: 900; color: #f8fafc; letter-spacing: 1px; text-align: center; }
@@ -20,7 +19,6 @@
     .btn-danger { background: #7f1d1d; border-color: #ef4444; }
     .btn-danger:hover { background: #991b1b; }
 
-    /* Top Indication Row */
     .ind-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .ind-box { background: #0b1322; border: 1px solid #2b4c7e; border-radius: 6px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 78px; }
     .ind-title { font-size: 7.5px; font-weight: 800; color: #7dd3fc; text-align: center; text-transform: uppercase; letter-spacing: 0.3px; }
@@ -32,7 +30,6 @@
     .led.blink { animation: blink 0.6s infinite alternate; }
     @keyframes blink { from { opacity: 1; } to { opacity: 0.25; } }
 
-    /* SVG Yard Scroll Area */
     .yard-wrap { background: #05080f; border: 1.5px solid #1e3a5f; border-radius: 8px; overflow-x: auto; overflow-y: hidden; position: relative; }
     .yard-hint { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px; font-size: 10px; font-weight: 800; color: #38bdf8; }
     .yard-pill { background: #422006; border: 1px solid #f59e0b; color: #fbbf24; border-radius: 999px; padding: 2px 10px; font-size: 9.5px; }
@@ -43,7 +40,6 @@
     .sig-group:hover .sig-head { stroke: #facc15; stroke-width: 2; }
     .pt-group { cursor: pointer; }
 
-    /* Bottom Control Area */
     .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     @media (max-width: 900px) { .bottom-grid { grid-template-columns: 1fr; } }
     .ctrl-section { background: #0b1322; border: 1px solid #2b4c7e; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
@@ -53,7 +49,6 @@
     .ctrl-card:hover { border-color: #38bdf8; }
     .ctrl-card .lbl { font-size: 8px; font-weight: 800; color: #7dd3fc; text-align: center; }
 
-    /* Point Control & Indications Rotary Knobs */
     .pt-panel { display: flex; justify-content: space-around; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; }
     .pt-unit { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 92px; }
     .pt-leds { display: flex; align-items: center; gap: 10px; font-size: 8.5px; font-weight: 800; color: #38bdf8; }
@@ -62,7 +57,6 @@
     .knob-bar { width: 10px; height: 26px; border-radius: 5px; background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%); transition: transform 0.2s ease; }
     .pt-num { font-size: 11px; font-weight: 900; color: #38bdf8; }
 
-    /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 50; }
     .modal-backdrop.open { display: flex; }
     .modal-card { background: #0f172a; border: 2px solid #38bdf8; border-radius: 12px; padding: 16px; width: 320px; max-width: 92vw; box-shadow: 0 0 28px rgba(56,189,248,0.25); }
@@ -76,14 +70,12 @@
     .aspect-btn.green { background: #10b981; }
     .aspect-btn.yy { background: #eab308; }
 
-    /* Toast */
     .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #0f172a; border: 1.5px solid #38bdf8; color: #f8fafc; padding: 7px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; z-index: 60; display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.6); }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
 <div class="panel-frame">
-  <!-- Header -->
   <div class="top-bar">
     <div class="brand">S R • HITACHI VDU</div>
     <div>
@@ -92,11 +84,13 @@
     </div>
     <div class="top-right">
       <span id="clock">28/12/2026 16:17:24</span>
+      <button class="btn-sm" style="background:#0369a1;border-color:#38bdf8;" onclick="startTrain('DN')">▶ DN TRAIN</button>
+      <button class="btn-sm" style="background:#0f766e;border-color:#2dd4bf;" onclick="startTrain('UP')">◀ UP TRAIN</button>
+      <button class="btn-sm" style="background:#b45309;border-color:#fbbf24;" onclick="playTrainHorn()">📯 HORN</button>
       <button class="btn-sm btn-danger" onclick="resetAll()">RESET ALL</button>
     </div>
   </div>
 
-  <!-- Top Indications -->
   <div class="ind-row">
     <div class="ind-box"><div class="ind-title">A1 A2 B1 B2</div><div class="led-row"><span class="led green"></span><span class="led green"></span><span class="led green"></span><span class="led green"></span></div></div>
     <div class="ind-box"><div class="ind-title">Relay Door</div><div class="led-row"><span class="led"></span>O <span class="led green"></span>C</div></div>
@@ -110,7 +104,6 @@
     <div class="ind-box"><div class="ind-title">Crank Handle</div><div class="led-row">G1:50 <span class="led red"></span> G2:51,62 <span class="led red"></span></div></div>
   </div>
 
-  <!-- Main SVG Track Layout -->
   <div class="yard-wrap">
     <div class="yard-hint">
       <span>◀ CHENGALPATTU JN.</span>
@@ -118,166 +111,170 @@
       <span>VILLUPURAM JN. ▶</span>
     </div>
     <svg id="yardSvg" viewBox="-260 0 2020 340">
-      <!-- Platforms -->
       <line x1="485" y1="54" x2="785" y2="54" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" />
       <text x="635" y="50" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">H.L. PLATFORM (420M) (18B)</text>
 
       <line x1="485" y1="304" x2="785" y2="304" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" />
       <text x="635" y="314" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">H.L. PLATFORM (420M) (18B)</text>
 
-      <!-- Road Labels -->
       <text x="635" y="96" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">ROAD-4 (DOWN LOOP)</text>
       <text x="635" y="148" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">ROAD-3 (DOWN MAIN →)</text>
       <text x="635" y="242" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">ROAD-2 (← UP MAIN)</text>
       <text x="635" y="294" fill="#38bdf8" font-size="8" font-weight="800" text-anchor="middle">ROAD-1 (UP LOOP)</text>
 
-      <!-- ========== ROAD-4 (y=75) ========== -->
+      <!-- ROAD-4 (y=75) -->
       <line id="trk-53AT" class="track-line" x1="335" y1="75" x2="475" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('53AT')" />
-      <text x="405" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">53AT</text>
+      <text x="455" y="68" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">53AT</text>
 
       <line id="trk-04T" class="track-line" x1="485" y1="75" x2="626" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('04T')" />
-      <text x="555" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">04T</text>
+      <text x="555" y="68" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">04T</text>
 
       <line id="trk-04AT" class="track-line" x1="628" y1="75" x2="785" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('04AT')" />
-      <text x="706" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">04AT</text>
+      <text x="706" y="68" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">04AT</text>
 
       <line id="trk-64AT" class="track-line" x1="795" y1="75" x2="945" y2="75" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('64AT')" />
-      <text x="870" y="68" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">64AT</text>
+      <text x="910" y="68" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">64AT</text>
 
-      <!-- ========== ROAD-3 (DOWN MAIN, y=125) ========== -->
+      <!-- ROAD-3 (DOWN MAIN, y=125) -->
       <line id="trk-DNAPP" class="track-line" x1="-220" y1="125" x2="86" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('DNAPP')" />
-      <text x="-70" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">DN APP</text>
+      <text x="-70" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">DN APP</text>
 
       <line id="trk-C1T" class="track-line" x1="88" y1="125" x2="128" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('C1T')" />
-      <text x="108" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">C1T</text>
+      <text x="108" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">C1T</text>
 
       <line id="trk-1T" class="track-line" x1="130" y1="125" x2="172" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('1T')" />
-      <text x="151" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">1T</text>
+      <text x="151" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">1T</text>
 
       <line id="trk-1AT" class="track-line" x1="174" y1="125" x2="213" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('1AT')" />
-      <text x="193" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">1AT</text>
+      <text x="193" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">1AT</text>
 
       <line id="trk-50BT" class="track-line" x1="215" y1="125" x2="333" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('50BT')" />
-      <text x="274" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">50BT</text>
+      <text x="305" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">50BT</text>
 
       <line id="trk-53BT" class="track-line" x1="335" y1="125" x2="480" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('53BT')" />
-      <text x="407" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">53BT</text>
+      <text x="455" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">53BT</text>
 
       <line id="trk-03T" class="track-line" x1="485" y1="125" x2="626" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('03T')" />
-      <text x="555" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">03T</text>
+      <text x="555" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">03T</text>
 
       <line id="trk-03AT" class="track-line" x1="628" y1="125" x2="785" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('03AT')" />
-      <text x="706" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">03AT</text>
+      <text x="706" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">03AT</text>
 
       <line id="trk-64BT" class="track-line" x1="795" y1="125" x2="945" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('64BT')" />
-      <text x="870" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">64BT</text>
+      <text x="840" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">64BT</text>
 
       <line id="trk-65BT" class="track-line" x1="948" y1="125" x2="1078" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('65BT')" />
-      <text x="1013" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">65BT</text>
+      <text x="990" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">65BT</text>
 
       <line id="trk-2T-DN" class="track-line" x1="1080" y1="125" x2="1158" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('2T-DN')" />
-      <text x="1119" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">2T</text>
+      <text x="1119" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">2T</text>
 
       <line id="trk-8T" class="track-line" x1="1160" y1="125" x2="1238" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8T')" />
-      <text x="1199" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8T</text>
+      <text x="1199" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">8T</text>
 
       <line id="trk-8AT" class="track-line" x1="1240" y1="125" x2="1318" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8AT')" />
-      <text x="1279" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8AT</text>
+      <text x="1279" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">8AT</text>
 
       <line id="trk-8BT" class="track-line" x1="1320" y1="125" x2="1398" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8BT')" />
-      <text x="1359" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8BT</text>
+      <text x="1359" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">8BT</text>
 
       <line id="trk-8CT" class="track-line" x1="1400" y1="125" x2="1478" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('8CT')" />
-      <text x="1439" y="118" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">8CT</text>
+      <text x="1439" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">8CT</text>
 
-      <!-- ========== ROAD-2 (UP MAIN, y=220) ========== -->
+      <line id="trk-C1T-E" class="track-line" x1="1480" y1="125" x2="1528" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('C1T-E')" />
+      <text x="1504" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">C1T</text>
+
+      <line id="trk-1T-E" class="track-line" x1="1530" y1="125" x2="1610" y2="125" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('1T-E')" />
+      <text x="1570" y="118" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">1T</text>
+
+      <!-- ROAD-2 (UP MAIN, y=220) -->
       <line id="trk-UPEXIT" class="track-line" x1="-220" y1="220" x2="86" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('UPEXIT')" />
-      <text x="-70" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">← UP EXIT</text>
+      <text x="-70" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">← UP EXIT</text>
 
       <line id="trk-25T" class="track-line" x1="88" y1="220" x2="172" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25T')" />
-      <text x="130" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25T</text>
+      <text x="130" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">25T</text>
 
       <line id="trk-31T" class="track-line" x1="174" y1="220" x2="258" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('31T')" />
-      <text x="216" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">31T</text>
+      <text x="216" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">31T</text>
 
       <line id="trk-50AT" class="track-line" x1="260" y1="220" x2="344" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('50AT')" />
-      <text x="302" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">50AT</text>
+      <text x="280" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">50AT</text>
 
       <line id="trk-51BT" class="track-line" x1="346" y1="220" x2="480" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('51BT')" />
-      <text x="413" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">51BT</text>
+      <text x="455" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">51BT</text>
 
       <line id="trk-02AT" class="track-line" x1="485" y1="220" x2="626" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('02AT')" />
-      <text x="555" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">02AT</text>
+      <text x="555" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">02AT</text>
 
       <line id="trk-02T" class="track-line" x1="628" y1="220" x2="785" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('02T')" />
-      <text x="706" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">02T</text>
+      <text x="706" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">02T</text>
 
       <line id="trk-62BT" class="track-line" x1="795" y1="220" x2="945" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('62BT')" />
-      <text x="870" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">62BT</text>
+      <text x="915" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">62BT</text>
 
       <line id="trk-65AT" class="track-line" x1="948" y1="220" x2="1078" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('65AT')" />
-      <text x="1013" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">65AT</text>
+      <text x="1040" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">65AT</text>
 
       <line id="trk-32T" class="track-line" x1="1080" y1="220" x2="1158" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('32T')" />
-      <text x="1119" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">32T</text>
+      <text x="1119" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">32T</text>
 
       <line id="trk-C32T" class="track-line" x1="1160" y1="220" x2="1238" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('C32T')" />
-      <text x="1199" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">C32T</text>
+      <text x="1199" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">C32T</text>
 
       <line id="trk-25CT" class="track-line" x1="1240" y1="220" x2="1318" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25CT')" />
-      <text x="1279" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25CT</text>
+      <text x="1279" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">25CT</text>
 
       <line id="trk-25BT" class="track-line" x1="1320" y1="220" x2="1398" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25BT')" />
-      <text x="1359" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25BT</text>
+      <text x="1359" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">25BT</text>
 
       <line id="trk-25AT" class="track-line" x1="1400" y1="220" x2="1478" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25AT')" />
-      <text x="1439" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25AT</text>
+      <text x="1439" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">25AT</text>
 
       <line id="trk-25T-E" class="track-line" x1="1480" y1="220" x2="1558" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25T-E')" />
-      <text x="1519" y="213" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">25T</text>
+      <text x="1519" y="213" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">25T</text>
 
       <line id="trk-25BLANK" class="track-line" x1="1560" y1="220" x2="1670" y2="220" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('25BLANK')" />
 
-      <!-- ========== ROAD-1 (y=280) ========== -->
+      <!-- ROAD-1 (y=280) -->
       <line id="trk-51AT" class="track-line" x1="346" y1="280" x2="475" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('51AT')" />
-      <text x="410" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">51AT</text>
+      <text x="455" y="273" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">51AT</text>
 
       <line id="trk-01AT" class="track-line" x1="485" y1="280" x2="626" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('01AT')" />
-      <text x="555" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">01AT</text>
+      <text x="555" y="273" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">01AT</text>
 
       <line id="trk-01T" class="track-line" x1="628" y1="280" x2="785" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('01T')" />
-      <text x="706" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">01T</text>
+      <text x="706" y="273" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">01T</text>
 
       <line id="trk-62AT" class="track-line" x1="795" y1="280" x2="945" y2="280" stroke="#ffffff" stroke-width="4" onclick="cycleTrack('62AT')" />
-      <text x="870" y="273" fill="#cbd5e1" font-size="7" font-weight="700" text-anchor="middle">62AT</text>
+      <text x="910" y="273" fill="#ec4899" font-size="7" font-weight="700" text-anchor="middle">62AT</text>
 
-      <!-- ========== POINT CROSSOVERS ========== -->
+      <!-- POINT CROSSOVERS (clean dashed lines, no overlapping text) -->
       <g class="pt-group" onclick="knobClick('50','toggle')">
         <line id="pt-line-50" x1="255" y1="125" x2="315" y2="220" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-50" x="275" y="176" fill="#22c55e" font-size="9" font-weight="900">50</text>
       </g>
       <g class="pt-group" onclick="knobClick('51','toggle')">
         <line id="pt-line-51" x1="365" y1="220" x2="425" y2="280" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-51" x="385" y="256" fill="#22c55e" font-size="9" font-weight="900">51</text>
       </g>
       <g class="pt-group" onclick="knobClick('53','toggle')">
         <line id="pt-line-53" x1="375" y1="125" x2="435" y2="75" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-53" x="394" y="102" fill="#22c55e" font-size="9" font-weight="900">53</text>
       </g>
       <g class="pt-group" onclick="knobClick('62','toggle')">
         <line id="pt-line-62" x1="875" y1="220" x2="815" y2="280" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-62" x="852" y="256" fill="#22c55e" font-size="9" font-weight="900">62</text>
       </g>
       <g class="pt-group" onclick="knobClick('64','toggle')">
-        <line id="pt-line-64" x1="875" y1="125" x2="815" y2="75" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-64" x="852" y="102" fill="#22c55e" font-size="9" font-weight="900">64</text>
+        <line id="pt-line-64" x1="925" y1="125" x2="815" y2="75" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
       </g>
       <g class="pt-group" onclick="knobClick('65','toggle')">
-        <line id="pt-line-65" x1="990" y1="125" x2="930" y2="220" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
-        <text id="pt-lbl-65" x="968" y="176" fill="#22c55e" font-size="9" font-weight="900">65</text>
+        <line id="pt-line-65" x1="1052" y1="125" x2="972" y2="220" stroke="#94a3b8" stroke-width="3.5" stroke-dasharray="5 4" />
       </g>
 
-      <!-- ========== INTERACTIVE LC GATE (x=16) ========== -->
+      <!-- CONTINUOUS GLOWING YELLOW ROUTE PATH LAYER (like actual VDU) -->
+      <g id="routePathLayer" pointer-events="none"></g>
+
+      <!-- LIVE RED OCCUPIED OVERLAY (always visible on top of yellow route) -->
+      <g id="routeOccLayer" pointer-events="none"></g>
+
+      <!-- INTERACTIVE LC GATE (x=16) -->
       <g id="lc-gate" style="cursor:pointer;" onclick="toggleLcGate()">
         <line x1="16" y1="95" x2="16" y2="250" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" />
         <line id="lc-bar-dn" x1="6" y1="117" x2="26" y2="117" stroke="#ef4444" stroke-width="3" />
@@ -287,7 +284,13 @@
         <text id="lc-status" x="16" y="179" fill="#ef4444" font-size="6.5" font-weight="900" text-anchor="middle">CLOSED</text>
       </g>
 
-      <!-- ========== ROUND WHITE ROUTE BUTTONS (x=619, left of 2px hairline gap at x=626..628) ========== -->
+      <!-- LINE CLEAR BUTTON NEXT TO MMK A1 -->
+      <g id="btn-line-clear" transform="translate(1570, 88)" style="cursor:pointer;" onclick="toggleLineClear()">
+        <rect x="-24" y="-9" width="48" height="18" rx="4" fill="#1e293b" stroke="#ef4444" stroke-width="1.4" id="lc-mmk-box" />
+        <text x="0" y="3" fill="#f8fafc" font-size="6" font-weight="900" text-anchor="middle" id="lc-mmk-txt">LINE CLR</text>
+      </g>
+
+      <!-- ROUND WHITE ROUTE BUTTONS -->
       <g transform="translate(619, 75)" style="cursor:pointer;" onclick="setRoute('ROAD-4')">
         <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
         <text x="0" y="13" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">D</text>
@@ -309,25 +312,25 @@
         <text x="0" y="-8" fill="#38bdf8" font-size="6.5" font-weight="800" text-anchor="middle">A1</text>
       </g>
 
-      <!-- ========== ADDITIONAL WHITE TRACK BUTTONS (H, J, K, L) ========== -->
-      <g transform="translate(216, 220)" style="cursor:pointer;" onclick="showToast('Track Button H (31T)')">
+      <!-- ADDITIONAL WHITE TRACK BUTTONS (H, J, K, L) -->
+      <g transform="translate(216, 220)" style="cursor:pointer;" onclick="pressUpExitButton('H')">
         <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
         <text x="0" y="13" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">H</text>
       </g>
-      <g transform="translate(130, 220)" style="cursor:pointer;" onclick="showToast('Track Button J (25T)')">
+      <g transform="translate(130, 220)" style="cursor:pointer;" onclick="pressUpExitButton('J')">
         <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
         <text x="0" y="13" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">J</text>
       </g>
-      <g transform="translate(1119, 125)" style="cursor:pointer;" onclick="showToast('Track Button K (2T)')">
+      <g transform="translate(1119, 125)" style="cursor:pointer;" onclick="pressDownExitButton('K')">
         <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
         <text x="0" y="13" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">K</text>
       </g>
-      <g transform="translate(1199, 125)" style="cursor:pointer;" onclick="showToast('Track Button L (8T)')">
+      <g transform="translate(1199, 125)" style="cursor:pointer;" onclick="pressDownExitButton('L')">
         <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
         <text x="0" y="13" fill="#38bdf8" font-size="7" font-weight="800" text-anchor="middle">L</text>
       </g>
 
-      <!-- ========== 1A HOME SIGNAL ROUTE INDICATOR (V-SHAPED CHEVRON) & 1B CALLING-ON ========== -->
+      <!-- 1A HOME SIGNAL ROUTE INDICATOR & 1B CALLING-ON -->
       <g id="sig-1B" class="sig-group" transform="translate(136, 118)" onclick="toggleCallingOn('1B')">
         <rect x="-12" y="-4.5" width="24" height="9" rx="4.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
         <text x="-4" y="2.3" fill="#38bdf8" font-size="5.5" font-weight="900" text-anchor="middle">1B</text>
@@ -335,23 +338,25 @@
       </g>
       <g id="route-1A-container" transform="translate(164, 108)"></g>
 
-      <!-- ========== 32A HOME SIGNAL ROUTE INDICATOR & 32B CALLING-ON ========== -->
-      <g id="sig-32B" class="sig-group" transform="translate(1090, 227)" onclick="toggleCallingOn('32B')">
+      <!-- 32A HOME SIGNAL ROUTE INDICATOR & 32B CALLING-ON -->
+      <g id="sig-32B" class="sig-group" transform="translate(1178, 227)" onclick="toggleCallingOn('32B')">
         <line x1="16" y1="0" x2="22" y2="0" stroke="#94a3b8" stroke-width="1.5" />
         <rect x="-16" y="-4.5" width="32" height="9" rx="4.5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.1" />
         <circle id="co-32b-dot" cx="6" cy="0" r="2.8" fill="#334155" />
         <text x="-6" y="2.5" fill="#38bdf8" font-size="5.5" font-weight="900" text-anchor="middle">32B</text>
       </g>
-      <g id="route-32A-container" transform="translate(1062, 236)"></g>
+      <g id="route-32A-container" transform="translate(1150, 236)"></g>
 
-      <!-- ========== SIGNALS (rendered dynamically by JS with side poles) ========== -->
+      <!-- SIGNALS (rendered dynamically by JS) -->
       <g id="signalsLayer"></g>
+
+      <!-- MINIATURE 3-COACH TRAIN LAYER -->
+      <g id="trainLayer" pointer-events="none"></g>
     </svg>
   </div>
 
   <!-- Bottom Control Area -->
   <div class="bottom-grid">
-    <!-- Left: West Points + UP Controls -->
     <div class="ctrl-section">
       <div class="ctrl-title">POINT CONTROL &amp; INDICATIONS (50, 51, 53) • WEST END</div>
       <div class="pt-panel" id="westPoints"></div>
@@ -370,7 +375,6 @@
       </div>
     </div>
 
-    <!-- Right: East Points + Failure Indications -->
     <div class="ctrl-section">
       <div class="ctrl-title">POINT CONTROL &amp; INDICATIONS (62, 64, 65) • EAST END</div>
       <div class="pt-panel" id="eastPoints"></div>
@@ -410,15 +414,74 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const trackIds = ['53AT','04T','04AT','64AT','DNAPP','C1T','1T','1AT','50BT','53BT','03T','03AT','64BT','65BT','2T-DN','8T','8AT','8BT','8CT','UPEXIT','25T','31T','50AT','51BT','02AT','02T','62BT','65AT','32T','C32T','25CT','25BT','25AT','25T-E','25BLANK','51AT','01AT','01T','62AT'];
+  const trackIds = ['53AT','04T','04AT','64AT','DNAPP','C1T','1T','1AT','50BT','53BT','03T','03AT','64BT','65BT','2T-DN','8T','8AT','8BT','8CT','C1T-E','1T-E','UPEXIT','25T','31T','50AT','51BT','02AT','02T','62BT','65AT','32T','C32T','25CT','25BT','25AT','25T-E','25BLANK','51AT','01AT','01T','62AT'];
   const trackState = {};
   trackIds.forEach(id => trackState[id] = 'FREE');
 
   let lcClosed = true;
+  let lineClearMmk = false;
   let activeSigId = null;
+  let home1AReversed = false; // Tracks if 1A knob is in Reverse position
   const callingOn = { '1B': false, '32B': false };
+  const lockedBySignal = {};
 
-  // 1A Route Indicators: Chevron (<) matching screenshot
+  function toggleLineClear() {
+    lineClearMmk = !lineClearMmk;
+    const box = document.getElementById('lc-mmk-box');
+    const txt = document.getElementById('lc-mmk-txt');
+    if (box) box.setAttribute('stroke', lineClearMmk ? '#22c55e' : '#ef4444');
+    if (txt) txt.textContent = lineClearMmk ? 'LC: ON' : 'LINE CLR';
+    showToast(`MMK Line Clear: ${lineClearMmk ? 'GRANTED (ON)' : 'NORMAL (OFF)'}`);
+  }
+
+  function pressDownExitButton(btn) {
+    if (btn === 'K') {
+      if (trackState['2T-DN'] === 'OCCUPIED') {
+        showToast('INTERLOCK: Track 2T is OCCUPIED!');
+        return;
+      }
+      lockTracks(['2T-DN'], 'K-2T');
+      showToast('Button K: Track 2T (Starter → LSS Overlap) LOCKED YELLOW');
+    } else if (btn === 'L') {
+      if (!lineClearMmk) {
+        showToast('INTERLOCK: Turn ON LINE CLR near MMK A1 first!');
+        return;
+      }
+      if (trackState['8T'] === 'OCCUPIED') {
+        showToast('INTERLOCK: Block Section 8T is OCCUPIED!');
+        return;
+      }
+      lockTracks(['8T'], '8/MMK1D');
+      signalDefs['8/MMK1D'].aspect = (signalDefs['MMK A1'].aspect === 'R') ? 'YY' : 'G';
+      renderSignals();
+      showToast('Button L: 8T LOCKED • LSS 8/MMK1D CLEARED for MMK!');
+    }
+  }
+
+  function pressUpExitButton(btn) {
+    if (btn === 'H') {
+      if (trackState['31T'] === 'OCCUPIED') {
+        showToast('INTERLOCK: Track 31T is OCCUPIED!');
+        return;
+      }
+      lockTracks(['31T'], 'H-31T');
+      showToast('Button H: Track 31T (UP Starter → LSS Overlap) LOCKED YELLOW');
+    } else if (btn === 'J') {
+      if (!lcClosed) {
+        showToast('INTERLOCK: LC Gate OPEN! Close gate first.');
+        return;
+      }
+      if (trackState['25T'] === 'OCCUPIED') {
+        showToast('INTERLOCK: Block Section 25T is OCCUPIED!');
+        return;
+      }
+      lockTracks(['25T'], '25/G12D');
+      signalDefs['25/G12D'].aspect = (signalDefs['G12'].aspect === 'R') ? 'Y' : 'G';
+      renderSignals();
+      showToast('Button J: 25T LOCKED • UP LSS 25/G12D CLEARED!');
+    }
+  }
+
   const route1A = {
     L: { label: 'R-4', active: false, leds: [false, false, false, false, false] },
     R: { label: 'R-1/2', active: false, leds: [false, false, false, false, false] }
@@ -448,33 +511,29 @@
     g.appendChild(apex);
 
     for (let i = 1; i <= 4; i++) {
-      const isFault = route1A.L.leds[i];
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', i * 4.5);
       c.setAttribute('cy', -i * 4.5);
       c.setAttribute('r', 2.1);
-      c.setAttribute('fill', (!isFault && route1A.L.active) ? '#f8fafc' : '#334155');
+      c.setAttribute('fill', (!route1A.L.leds[i] && route1A.L.active) ? '#f8fafc' : '#334155');
       c.setAttribute('stroke', '#475569');
       c.setAttribute('stroke-width', '0.5');
       g.appendChild(c);
     }
 
     for (let i = 1; i <= 4; i++) {
-      const isFault = route1A.R.leds[i];
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', i * 4.5);
       c.setAttribute('cy', i * 4.5);
       c.setAttribute('r', 2.1);
-      c.setAttribute('fill', (!isFault && route1A.R.active) ? '#f8fafc' : '#334155');
+      c.setAttribute('fill', (!route1A.R.leds[i] && route1A.R.active) ? '#f8fafc' : '#334155');
       c.setAttribute('stroke', '#475569');
       c.setAttribute('stroke-width', '0.5');
       g.appendChild(c);
     }
   }
 
-  // 32A Route Indicator: 5-LED diagonal line slanting down-left matching screenshot
   const route32A = { active: false, leds: [false, false, false, false, false] };
-
   function is32AYellowInhibited() {
     return route32A.leds.filter(f => f).length >= 3;
   }
@@ -484,12 +543,11 @@
     if (!g) return;
     g.innerHTML = '';
     for (let i = 0; i < 5; i++) {
-      const isFault = route32A.leds[i];
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', -i * 4.5);
       c.setAttribute('cy', i * 4.5);
       c.setAttribute('r', 2.2);
-      c.setAttribute('fill', (!isFault && route32A.active) ? '#f8fafc' : '#334155');
+      c.setAttribute('fill', (!route32A.leds[i] && route32A.active) ? '#f8fafc' : '#334155');
       c.setAttribute('stroke', '#475569');
       c.setAttribute('stroke-width', '0.5');
       g.appendChild(c);
@@ -505,11 +563,25 @@
     if (topLed) topLed.className = 'led' + (on ? ' yellow' : '');
     const btnLed = document.getElementById(`btn-co-${id.toLowerCase()}`);
     if (btnLed) btnLed.className = 'led' + (on ? ' yellow' : '');
-    showToast(`Calling-On Signal ${id}: ${on ? 'YELLOW (PROCEED CAUTIOUSLY)' : 'OFF'}`);
+
+    // When Calling-On is ON, main Home Signal turns completely OFF (no RED glow together)
+    if (id === '1B' && on) {
+      signalDefs['1A'].aspect = 'OFF';
+      home1AReversed = false;
+    } else if (id === '1B' && !on) {
+      signalDefs['1A'].aspect = 'R';
+    }
+    if (id === '32B' && on) {
+      signalDefs['32A'].aspect = 'OFF';
+    } else if (id === '32B' && !on) {
+      signalDefs['32A'].aspect = 'R';
+    }
+
+    renderSignals();
+    showToast(`Calling-On Signal ${id}: ${on ? 'YELLOW (Main Signal OFF)' : 'OFF (Main Signal RED)'}`);
   }
 
-  // Signal definitions (pole on LEFT for DN, RIGHT for UP)
-  const distantSignals = new Set(['G11D/1D', '1ID', '32ID', 'KGZ 24D', 'KGZ 24ID']);
+  const distantSignals = new Set(['G11D/1D', '1ID', '32ID', 'KGZ 24D', 'KGZ 24ID', 'MMK1ID']);
   const signalDefs = {
     'G11D/1D': { x: -100, y: 105, dir: 'DN', lamps: 3, aspects: ['Y','G','YY'], aspect: 'YY', labelY: -10 },
     'G11':     { x: -22,  y: 105, dir: 'DN', lamps: 4, aspects: ['R','Y','G','YY'], aspect: 'R', labelY: -10 },
@@ -518,8 +590,9 @@
     '4':       { x: 760,  y: 62,  dir: 'DN', lamps: 2, aspects: ['R','G'], aspect: 'R', labelY: -10 },
     '2':       { x: 760,  y: 112, dir: 'DN', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: -10 },
     '6':       { x: 760,  y: 267, dir: 'DN', lamps: 2, aspects: ['R','G'], aspect: 'R', labelY: -10 },
-    '8/MMK1D': { x: 1119, y: 105, dir: 'DN', lamps: 4, aspects: ['R','Y','G','YY'], aspect: 'R', labelY: -10 },
-    'MMK1ID':  { x: 1199, y: 105, dir: 'DN', lamps: 3, aspects: ['Y','G','YY'], aspect: 'Y', labelY: -10 },
+    '8/MMK1D': { x: 1158, y: 105, dir: 'DN', lamps: 4, aspects: ['R','Y','G','YY'], aspect: 'R', labelY: -10 },
+    'MMK1ID':  { x: 1238, y: 105, dir: 'DN', lamps: 3, aspects: ['Y','G','YY'], aspect: 'Y', labelY: -10 },
+    'MMK A1':  { x: 1528, y: 105, dir: 'DN', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: -10 },
 
     'G22':        { x: -122, y: 240, dir: 'UP', lamps: 2, aspects: ['R','G'], aspect: 'R', labelY: 16 },
     'KGZ 24ID':   { x: -72,  y: 240, dir: 'UP', lamps: 2, aspects: ['Y','G'], aspect: 'Y', labelY: 16 },
@@ -528,16 +601,15 @@
     '25/G12D':    { x: 173,  y: 240, dir: 'UP', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: 16 },
     '31':         { x: 500,  y: 233, dir: 'UP', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: 16 },
     '30':         { x: 500,  y: 293, dir: 'UP', lamps: 2, aspects: ['R','G'], aspect: 'R', labelY: 16 },
-    '32A':        { x: 1090, y: 240, dir: 'UP', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: 16 },
+    '32A':        { x: 1178, y: 240, dir: 'UP', lamps: 3, aspects: ['R','Y','G'], aspect: 'R', labelY: 16 },
     '32ID':       { x: 1360, y: 240, dir: 'UP', lamps: 3, aspects: ['Y','G','YY'], aspect: 'Y', labelY: 16 },
     'MMK 25/32D': { x: 1615, y: 240, dir: 'UP', lamps: 4, aspects: ['R','Y','G','YY'], aspect: 'R', labelY: 16 }
   };
 
-  // Automatic Double Distant Signal Cascade Logic
   function syncDoubleDistant() {
-    // DOWN Side: Home 1A -> Inner Distant 1ID -> Outer Distant G11D/1D
+    // 1A -> 1ID -> G11D/1D
     const dnHome = signalDefs['1A'].aspect;
-    if (dnHome === 'R') {
+    if (dnHome === 'R' || dnHome === 'OFF') {
       signalDefs['1ID'].aspect = 'Y';
       signalDefs['G11D/1D'].aspect = 'YY';
     } else if (dnHome === 'Y') {
@@ -548,9 +620,9 @@
       signalDefs['G11D/1D'].aspect = 'G';
     }
 
-    // UP Side (East): Home 32A -> Inner Distant 32ID
+    // 32A -> 32ID
     const upHome = signalDefs['32A'].aspect;
-    if (upHome === 'R') {
+    if (upHome === 'R' || upHome === 'OFF') {
       signalDefs['32ID'].aspect = 'Y';
     } else if (upHome === 'Y') {
       signalDefs['32ID'].aspect = 'YY';
@@ -558,7 +630,7 @@
       signalDefs['32ID'].aspect = 'G';
     }
 
-    // UP Side (West / LC Gate): G22 -> KGZ 24ID -> KGZ 24D
+    // G22 -> KGZ 24ID -> KGZ 24D
     const g22 = signalDefs['G22'].aspect;
     if (g22 === 'R') {
       signalDefs['KGZ 24ID'].aspect = 'Y';
@@ -567,12 +639,26 @@
       signalDefs['KGZ 24ID'].aspect = 'G';
       signalDefs['KGZ 24D'].aspect = 'G';
     }
+
+    // MMK A1 -> MMK1ID -> 8/MMK1D
+    const mmkHome = signalDefs['MMK A1'].aspect;
+    if (mmkHome === 'R') {
+      signalDefs['MMK1ID'].aspect = 'Y';
+      if (signalDefs['8/MMK1D'].aspect !== 'R') signalDefs['8/MMK1D'].aspect = 'YY';
+    } else if (mmkHome === 'Y') {
+      signalDefs['MMK1ID'].aspect = 'YY';
+      if (signalDefs['8/MMK1D'].aspect !== 'R') signalDefs['8/MMK1D'].aspect = 'G';
+    } else if (mmkHome === 'G') {
+      signalDefs['MMK1ID'].aspect = 'G';
+      if (signalDefs['8/MMK1D'].aspect !== 'R') signalDefs['8/MMK1D'].aspect = 'G';
+    }
   }
 
   function getLampColors(def) {
     const off = '#334155';
     const arr = Array(def.lamps).fill(off);
     const a = def.aspect;
+    if (a === 'OFF') return arr; // All lamps dark when Calling-On is active
     if (def.dir === 'DN') {
       if (def.lamps === 4) {
         if (a === 'R') arr[0] = '#ef4444';
@@ -668,8 +754,7 @@
       rect.setAttribute('stroke-width', '1.4');
       g.appendChild(rect);
 
-      const colors = getLampColors(def);
-      colors.forEach((col, idx) => {
+      getLampColors(def).forEach((col, idx) => {
         const cx = -w/2 + 9 + idx * 12;
         const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         c.setAttribute('cx', cx);
@@ -702,176 +787,187 @@
     const def = signalDefs[id];
     document.getElementById('modalSigTitle').textContent = `Signal: ${id}`;
     document.getElementById('modalSigSub').textContent = `${def.dir} • ${def.lamps}-Aspect`;
-    const names = { R: 'DANGER (RED)', Y: 'CAUTION (YELLOW)', G: 'PROCEED (GREEN)', YY: 'DOUBLE YELLOW (YY)' };
+    const names = { R: 'DANGER (RED)', Y: 'CAUTION (YELLOW)', G: 'PROCEED (GREEN)', YY: 'DOUBLE YELLOW (YY)', OFF: 'OFF (CALLING-ON ON)' };
     document.getElementById('modalSigCur').textContent = names[def.aspect] || def.aspect;
     const grid = document.getElementById('modalAspectGrid');
     grid.innerHTML = '';
-    const map = [
-      { key: 'R', cls: 'red', label: 'DANGER (RED)' },
-      { key: 'Y', cls: 'yellow', label: 'CAUTION (YELLOW)' },
-      { key: 'G', cls: 'green', label: 'PROCEED (GREEN)' },
-      { key: 'YY', cls: 'yy', label: 'DOUBLE YELLOW (YY)' }
-    ];
-    map.forEach(item => {
-      if (!def.aspects.includes(item.key)) return;
-      const b = document.createElement('button');
-      b.className = `aspect-btn ${item.cls}`;
-      b.textContent = item.label;
-      b.onclick = () => {
-        if (item.key !== 'R' && !checkInterlockForSignal(id)) return;
-        def.aspect = item.key;
-        if (item.key === 'R') {
-          releaseSignalRoute(id);
-          if (id === '1A') {
-            route1A.L.active = false;
-            route1A.R.active = false;
-            renderRoute1A();
-          }
-          if (id === '32A') {
-            route32A.active = false;
-            renderRoute32A();
-          }
-        }
-        renderSignals();
-        closeSigModal();
-        showToast(`Signal ${id} → ${item.label}`);
-      };
-      grid.appendChild(b);
-    });
 
-    if (id === '1A') {
-      const r4Btn = document.createElement('button');
-      r4Btn.className = 'aspect-btn';
-      r4Btn.style.background = '#e2e8f0';
-      r4Btn.style.color = '#0f172a';
-      r4Btn.textContent = 'ROUTE: ROAD 4 (L)';
-      r4Btn.onclick = () => {
-        if (is1AYellowInhibited()) {
-          showToast('INTERLOCK: 1A Route LED Fault (≥3)! Yellow inhibited.');
-          return;
-        }
-        route1A.L.active = true;
-        route1A.R.active = false;
-        def.aspect = 'Y';
-        renderRoute1A();
-        renderSignals();
-        closeSigModal();
-        showToast('1A → YELLOW • ROUTE ROAD 4 (5 WHITE LEDs ON)');
-      };
-      grid.appendChild(r4Btn);
-
-      const r12Btn = document.createElement('button');
-      r12Btn.className = 'aspect-btn';
-      r12Btn.style.background = '#e2e8f0';
-      r12Btn.style.color = '#0f172a';
-      r12Btn.textContent = 'ROUTE: ROAD 1/2 (R)';
-      r12Btn.onclick = () => {
-        if (is1AYellowInhibited()) {
-          showToast('INTERLOCK: 1A Route LED Fault (≥3)! Yellow inhibited.');
-          return;
-        }
-        route1A.L.active = false;
-        route1A.R.active = true;
-        def.aspect = 'Y';
-        renderRoute1A();
-        renderSignals();
-        closeSigModal();
-        showToast('1A → YELLOW • ROUTE ROAD 1/2 (5 WHITE LEDs ON)');
-      };
-      grid.appendChild(r12Btn);
-
-      const faultBtn = document.createElement('button');
-      faultBtn.className = 'aspect-btn';
-      const isFaulted = is1AYellowInhibited();
-      faultBtn.style.background = isFaulted ? '#22c55e' : '#475569';
-      faultBtn.style.color = '#fff';
-      faultBtn.style.gridColumn = 'span 2';
-      faultBtn.textContent = isFaulted ? 'CLEAR 3 ROUTE FAULT' : '3 ROUTE FAULT';
-      faultBtn.onclick = () => {
-        if (isFaulted) {
-          route1A.L.leds = [false, false, false, false, false];
-          route1A.R.leds = [false, false, false, false, false];
-          showToast('1A Route LEDs restored — Fault cleared');
-        } else {
-          route1A.L.leds = [false, true, true, true, false];
-          route1A.R.leds = [false, true, true, true, false];
+    if (id === 'MMK A1') {
+      [
+        { key: 'R', cls: 'red', label: 'RED (DANGER)' },
+        { key: 'Y', cls: 'yellow', label: 'YELLOW (CAUTION)' },
+        { key: 'G', cls: 'green', label: 'GREEN (PROCEED)' }
+      ].forEach(item => {
+        const b = document.createElement('button');
+        b.className = `aspect-btn ${item.cls}`;
+        b.textContent = item.label;
+        b.onclick = () => {
+          def.aspect = item.key;
+          renderSignals();
+          closeSigModal();
+          showToast(`Signal ${id} → ${item.label}`);
+        };
+        grid.appendChild(b);
+      });
+    } else {
+      // NORMAL / REVERSE for all other signals
+      const normBtn = document.createElement('button');
+      normBtn.className = 'aspect-btn red';
+      normBtn.textContent = 'NORMAL (RED)';
+      normBtn.onclick = () => {
+        def.aspect = 'R';
+        if (id === '1A') {
+          home1AReversed = false;
+          callingOn['1B'] = false;
+          document.getElementById('co-1b-dot').setAttribute('fill', '#334155');
+          document.getElementById('led-co-1b').className = 'led';
+          document.getElementById('btn-co-1b').className = 'led';
+          releaseSignalRoute('1A');
           route1A.L.active = false;
           route1A.R.active = false;
-          if (def.aspect === 'Y') def.aspect = 'R';
-          showToast('3 ROUTE FAULT simulated — 1A Yellow inhibited!');
+          renderRoute1A();
+        } else if (id === '32A') {
+          callingOn['32B'] = false;
+          document.getElementById('co-32b-dot').setAttribute('fill', '#334155');
+          document.getElementById('led-co-32b').className = 'led';
+          document.getElementById('btn-co-32b').className = 'led';
+          releaseSignalRoute('32A');
+          route32A.active = false;
+          renderRoute32A();
+        } else {
+          releaseSignalRoute(id);
         }
-        renderRoute1A();
         renderSignals();
         closeSigModal();
+        showToast(`Signal ${id} → NORMAL (Route Released)`);
       };
-      grid.appendChild(faultBtn);
-    }
+      grid.appendChild(normBtn);
 
-    if (id === '32A') {
-      const r1Btn = document.createElement('button');
-      r1Btn.className = 'aspect-btn';
-      r1Btn.style.background = '#e2e8f0';
-      r1Btn.style.color = '#0f172a';
-      r1Btn.style.gridColumn = 'span 2';
-      r1Btn.textContent = 'ROUTE: ROAD 1';
-      r1Btn.onclick = () => {
-        if (is32AYellowInhibited()) {
-          showToast('INTERLOCK: 32A Route LED Fault (≥3)! Yellow inhibited.');
+      const revBtn = document.createElement('button');
+      revBtn.className = 'aspect-btn green';
+      revBtn.textContent = 'REVERSE (CLEAR)';
+      revBtn.onclick = () => {
+        if (id === '8/MMK1D' && !lineClearMmk) {
+          showToast('INTERLOCK: Turn ON LINE CLR near MMK A1 first!');
           return;
         }
-        route32A.active = true;
-        def.aspect = 'Y';
-        renderRoute32A();
-        renderSignals();
-        closeSigModal();
-        showToast('32A → YELLOW • ROUTE ROAD 1 (5 WHITE LEDs ON)');
-      };
-      grid.appendChild(r1Btn);
-
-      const faultBtn32 = document.createElement('button');
-      faultBtn32.className = 'aspect-btn';
-      const isFaulted32 = is32AYellowInhibited();
-      faultBtn32.style.background = isFaulted32 ? '#22c55e' : '#475569';
-      faultBtn32.style.color = '#fff';
-      faultBtn32.style.gridColumn = 'span 2';
-      faultBtn32.textContent = isFaulted32 ? 'CLEAR 3 ROUTE FAULT' : '3 ROUTE FAULT';
-      faultBtn32.onclick = () => {
-        if (isFaulted32) {
-          route32A.leds = [false, false, false, false, false];
-          showToast('32A Route LEDs restored — Fault cleared');
-        } else {
-          route32A.leds = [false, true, true, true, false];
-          route32A.active = false;
-          if (def.aspect === 'Y') def.aspect = 'R';
-          showToast('3 ROUTE FAULT simulated — 32A Yellow inhibited!');
+        if (id === '1A') {
+          if (!lcClosed) {
+            showToast('INTERLOCK: LC Gate OPEN! Close gate first.');
+            return;
+          }
+          home1AReversed = true;
+          callingOn['1B'] = false;
+          document.getElementById('co-1b-dot').setAttribute('fill', '#334155');
+          document.getElementById('led-co-1b').className = 'led';
+          document.getElementById('btn-co-1b').className = 'led';
+          // 1A waits for route button C (ROAD-3) or D (ROAD-4)
+          def.aspect = 'R';
+          renderSignals();
+          closeSigModal();
+          showToast('1A REVERSED — Click Button C (ROAD-3) or Button D (ROAD-4)');
+          return;
         }
-        renderRoute32A();
+        if (!checkInterlockForSignal(id)) return;
+        def.aspect = def.aspects.includes('Y') ? 'Y' : 'G';
         renderSignals();
         closeSigModal();
+        showToast(`Signal ${id} → REVERSE`);
       };
-      grid.appendChild(faultBtn32);
+      grid.appendChild(revBtn);
     }
 
     document.getElementById('sigModal').classList.add('open');
   }
 
-  // Electronic Interlocking Route Table
   const routes = {
-    'ROAD-4': { tracks: ['53AT', '04T', '04AT', '64AT'], pts: { '53': 'R', '64': 'R' }, sig: '4', aspect: 'G', needLc: false },
-    'ROAD-3': { tracks: ['50BT', '53BT', '03T', '03AT', '64BT', '65BT'], pts: { '50': 'N', '53': 'N', '64': 'N', '65': 'N' }, sig: '2', aspect: 'G', needLc: false },
-    'ROAD-2': { tracks: ['50AT', '51BT', '02AT', '02T', '62BT', '65AT'], pts: { '50': 'N', '51': 'N', '62': 'N', '65': 'N' }, sig: '31', aspect: 'G', needLc: false },
-    'ROAD-1': { tracks: ['51AT', '01AT', '01T', '62AT'], pts: { '51': 'R', '62': 'R' }, sig: '30', aspect: 'G', needLc: false }
+    'ROAD-4': { tracks: ['1AT', '50BT', '04T', '04AT'], pts: { '50': 'N', '53': 'R' }, sig: '1A', aspect: 'Y' },
+    'ROAD-3': { tracks: ['1AT', '50BT', '53BT', '03T', '03AT'], pts: { '50': 'N', '53': 'N' }, sig: '1A', aspect: 'Y' },
+    'ROAD-2': { tracks: ['50AT', '51BT', '02AT', '02T', '62BT', '65AT'], pts: { '50': 'N', '51': 'N', '62': 'N', '65': 'N' }, sig: '31', aspect: 'G' },
+    'ROAD-1': { tracks: ['1AT', '01AT', '01T'], pts: { '50': 'R', '51': 'R' }, sig: '1A', aspect: 'Y' }
   };
-  const lockedBySignal = {};
+
+  // Exact continuous SVG polyline coordinates matching the VDU layout
+  const routePolylineCoords = {
+    'ROAD-4': '130,125 375,125 435,75 785,75',
+    'ROAD-1': '130,125 255,125 315,220 365,220 425,280 945,280',
+    'ROAD-3': '130,125 785,125',
+    'DEP-6':  '760,280 815,280 875,220 972,220 1052,125 1158,125',
+    'DEP-4':  '760,75 815,75 925,125 1158,125'
+  };
+
+  function drawContinuousRoute(routeKey, sigId) {
+    const layer = document.getElementById('routePathLayer');
+    if (!layer || !routePolylineCoords[routeKey]) return;
+    const old = document.getElementById(`rpath-${sigId}`);
+    if (old) old.remove();
+    const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    pl.setAttribute('id', `rpath-${sigId}`);
+    pl.setAttribute('points', routePolylineCoords[routeKey]);
+    pl.setAttribute('fill', 'none');
+    pl.setAttribute('stroke', '#facc15');
+    pl.setAttribute('stroke-width', '5');
+    pl.setAttribute('stroke-linecap', 'round');
+    pl.setAttribute('stroke-linejoin', 'round');
+    pl.setAttribute('style', 'filter: drop-shadow(0 0 4px #facc15);');
+    layer.appendChild(pl);
+  }
+
+  function clearContinuousRoute(sigId) {
+    const old = document.getElementById(`rpath-${sigId}`);
+    if (old) old.remove();
+  }
 
   function checkInterlockForSignal(sigId) {
     if (['G11', '1ID', '1A', 'G12', '25/G12D', 'KGZ 24D'].includes(sigId) && !lcClosed) {
       showToast(`INTERLOCK: LC Gate OPEN! Close gate first.`);
       return false;
     }
-    if (sigId === '1A' && is1AYellowInhibited()) {
-      showToast(`INTERLOCK: 1A Route LED Fault (≥3 LEDs)! Yellow inhibited.`);
-      return false;
+    if (sigId === '6') {
+      const reqPts = { '62': 'R', '65': 'R', '64': 'N' };
+      for (const [pt, req] of Object.entries(reqPts)) {
+        if (points[pt].ind === 'TRANSIT' || points[pt].ind === 'C') {
+          showToast(`INTERLOCK: Point ${pt} in transit!`);
+          return false;
+        }
+        if (points[pt].ind !== req) {
+          showToast(`INTERLOCK: Set Point ${pt} to ${req === 'N' ? 'NORMAL' : 'REVERSE'}!`);
+          return false;
+        }
+      }
+      const depTracks = ['62AT', '62BT', '65AT', '65BT', '2T-DN', '8T'];
+      for (const t of depTracks) {
+        if (trackState[t] === 'OCCUPIED') {
+          showToast(`INTERLOCK: Exit track ${t} is OCCUPIED!`);
+          return false;
+        }
+      }
+      lockTracks(['62AT', '2T-DN', '8T'], '6');
+      drawContinuousRoute('DEP-6', '6');
+      return true;
+    }
+    if (sigId === '4') {
+      const reqPts = { '64': 'R', '65': 'N' };
+      for (const [pt, req] of Object.entries(reqPts)) {
+        if (points[pt].ind === 'TRANSIT' || points[pt].ind === 'C') {
+          showToast(`INTERLOCK: Point ${pt} in transit!`);
+          return false;
+        }
+        if (points[pt].ind !== req) {
+          showToast(`INTERLOCK: Set Point ${pt} to ${req === 'N' ? 'NORMAL' : 'REVERSE'}!`);
+          return false;
+        }
+      }
+      const depTracks = ['64AT', '64BT', '65BT', '2T-DN', '8T'];
+      for (const t of depTracks) {
+        if (trackState[t] === 'OCCUPIED') {
+          showToast(`INTERLOCK: Exit track ${t} is OCCUPIED!`);
+          return false;
+        }
+      }
+      lockTracks(['64AT', '2T-DN', '8T'], '4');
+      drawContinuousRoute('DEP-4', '4');
+      return true;
     }
     if (sigId === '32A' && is32AYellowInhibited()) {
       showToast(`INTERLOCK: 32A Route LED Fault (≥3 LEDs)! Yellow inhibited.`);
@@ -904,8 +1000,114 @@
   function setRoute(routeKey) {
     const r = routes[routeKey];
     if (!r) return;
-    if (!checkInterlockForSignal(r.sig)) return;
+    if (routeKey === 'ROAD-4') {
+      if (!home1AReversed) {
+        showToast('First set Home Signal 1A to REVERSE, then click Button D!');
+        return;
+      }
+      if (!lcClosed) {
+        showToast('INTERLOCK: LC Gate OPEN! Close gate first.');
+        return;
+      }
+      if (is1AYellowInhibited()) {
+        showToast('INTERLOCK: 1A Route LED Fault (≥3 LEDs)! Yellow inhibited.');
+        return;
+      }
+      for (const [pt, req] of Object.entries(r.pts)) {
+        if (points[pt].ind !== req) {
+          showToast(`INTERLOCK: Set Point ${pt} to ${req === 'N' ? 'NORMAL' : 'REVERSE'}!`);
+          return;
+        }
+      }
+      for (const t of r.tracks) {
+        if (trackState[t] === 'OCCUPIED') {
+          showToast(`INTERLOCK: Track ${t} is OCCUPIED!`);
+          return;
+        }
+      }
+      lockTracks(r.tracks, '1A');
+      drawContinuousRoute('ROAD-4', '1A');
+      route1A.L.active = true;
+      route1A.R.active = false;
+      renderRoute1A();
+      signalDefs['1A'].aspect = 'Y';
+      renderSignals();
+      showToast('ROAD-4 LOCKED: 1AT → 04AT (YELLOW) • 1A YELLOW + 5-LED Route ON');
+      return;
+    }
+    if (routeKey === 'ROAD-3') {
+      if (!home1AReversed) {
+        showToast('First set Home Signal 1A to REVERSE, then click Button C!');
+        return;
+      }
+      if (!lcClosed) {
+        showToast('INTERLOCK: LC Gate OPEN! Close gate first.');
+        return;
+      }
+      for (const [pt, req] of Object.entries(r.pts)) {
+        if (points[pt].ind !== req) {
+          showToast(`INTERLOCK: Set Point ${pt} to NORMAL!`);
+          return;
+        }
+      }
+      for (const t of r.tracks) {
+        if (trackState[t] === 'OCCUPIED') {
+          showToast(`INTERLOCK: Track ${t} is OCCUPIED!`);
+          return;
+        }
+      }
+      lockTracks(r.tracks, '1A');
+      drawContinuousRoute('ROAD-3', '1A');
+      route1A.L.active = false;
+      route1A.R.active = false;
+      renderRoute1A();
+      signalDefs['1A'].aspect = (signalDefs['2'].aspect !== 'R') ? 'G' : 'Y';
+      renderSignals();
+      showToast('ROUTE LOCKED: 1AT → 03AT (YELLOW) • Home Signal 1A CLEARED');
+      return;
+    }
+    if (routeKey === 'ROAD-1') {
+      if (!home1AReversed) {
+        showToast('First set Home Signal 1A to REVERSE, then click Button A!');
+        return;
+      }
+      if (!lcClosed) {
+        showToast('INTERLOCK: LC Gate OPEN! Close gate first.');
+        return;
+      }
+      if (is1AYellowInhibited()) {
+        showToast('INTERLOCK: 1A Route LED Fault (≥3 LEDs)! Yellow inhibited.');
+        return;
+      }
+      for (const [pt, req] of Object.entries(r.pts)) {
+        if (points[pt].ind === 'TRANSIT' || points[pt].ind === 'C') {
+          showToast(`INTERLOCK: Point ${pt} in transit!`);
+          return;
+        }
+        if (points[pt].ind !== req) {
+          showToast(`INTERLOCK: Set Point ${pt} to REVERSE!`);
+          return;
+        }
+      }
+      for (const t of r.tracks) {
+        if (trackState[t] === 'OCCUPIED') {
+          showToast(`INTERLOCK: Track ${t} is OCCUPIED!`);
+          return;
+        }
+      }
+      lockTracks(r.tracks, '1A');
+      drawContinuousRoute('ROAD-1', '1A');
+      route1A.L.active = false;
+      route1A.R.active = true;
+      renderRoute1A();
+      signalDefs['1A'].aspect = 'Y';
+      renderSignals();
+      showToast('ROAD-1 LOCKED: 1AT → 01T (YELLOW) • 1A YELLOW + 5-LED Route (R) ON');
+      return;
+    }
     signalDefs[r.sig].aspect = r.aspect;
+    lockTracks(r.tracks, r.sig);
+    drawContinuousRoute(routeKey, r.sig);
     renderSignals();
     showToast(`ROUTE SET: ${routeKey} LOCKED • Signal ${r.sig} → GREEN`);
   }
@@ -920,14 +1122,13 @@
   }
 
   function releaseSignalRoute(sigId) {
+    clearContinuousRoute(sigId);
     const list = lockedBySignal[sigId];
     if (!list) return;
     list.forEach(id => {
-      if (trackState[id] === 'LOCKED') {
-        trackState[id] = 'FREE';
-        const el = document.getElementById(`trk-${id}`);
-        if (el) el.setAttribute('stroke', '#ffffff');
-      }
+      trackState[id] = 'FREE';
+      const el = document.getElementById(`trk-${id}`);
+      if (el) el.setAttribute('stroke', '#ffffff');
     });
     delete lockedBySignal[sigId];
   }
@@ -941,8 +1142,21 @@
     const next = cur === 'FREE' ? 'OCCUPIED' : cur === 'OCCUPIED' ? 'LOCKED' : 'FREE';
     trackState[id] = next;
     const el = document.getElementById(`trk-${id}`);
-    if (el) {
-      el.setAttribute('stroke', next === 'OCCUPIED' ? '#ef4444' : next === 'LOCKED' ? '#facc15' : '#ffffff');
+    if (el) el.setAttribute('stroke', next === 'OCCUPIED' ? '#ef4444' : next === 'LOCKED' ? '#facc15' : '#ffffff');
+
+    // Train enters 1T: previous track C1T turns YELLOW, 1A drops to RED, route stays LOCKED!
+    if (id === '1T' && next === 'OCCUPIED') {
+      if (trackState['C1T'] === 'OCCUPIED') {
+        trackState['C1T'] = 'LOCKED';
+        const c1El = document.getElementById('trk-C1T');
+        if (c1El) c1El.setAttribute('stroke', '#facc15');
+      }
+      if (signalDefs['1A'].aspect !== 'R') {
+        signalDefs['1A'].aspect = 'R';
+        renderSignals();
+        showToast('Train in 1T: C1T → YELLOW • 1A dropped to RED (Route LOCKED until 1A NORMAL)');
+        return;
+      }
     }
     showToast(`Track ${id}: ${next}`);
   }
@@ -1032,10 +1246,8 @@
     if (rLed) rLed.className = 'led' + (p.ind === 'R' ? ' yellow' : '');
 
     const line = document.getElementById(`pt-line-${id}`);
-    const lbl = document.getElementById(`pt-lbl-${id}`);
     const col = p.ind === 'R' ? '#facc15' : p.ind === 'TRANSIT' ? '#f59e0b' : '#22c55e';
     if (line) line.setAttribute('stroke', p.ind === 'N' ? '#94a3b8' : col);
-    if (lbl) lbl.setAttribute('fill', col);
   }
 
   function showToast(msg) {
@@ -1043,10 +1255,12 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
   function resetAll() {
+    const rLayer = document.getElementById('routePathLayer');
+    if (rLayer) rLayer.innerHTML = '';
     trackIds.forEach(id => {
       trackState[id] = 'FREE';
       const el = document.getElementById(`trk-${id}`);
@@ -1068,13 +1282,384 @@
       const btnLed = document.getElementById(`btn-co-${id.toLowerCase()}`);
       if (btnLed) btnLed.className = 'led';
     });
+    home1AReversed = false;
+    lineClearMmk = false;
+    document.getElementById('lc-mmk-box').setAttribute('stroke', '#ef4444');
+    document.getElementById('lc-mmk-txt').textContent = 'LINE CLR';
     signalDefs['1A'].aspect = 'R';
     signalDefs['32A'].aspect = 'R';
+    signalDefs['MMK A1'].aspect = 'R';
+    signalDefs['8/MMK1D'].aspect = 'R';
     route1A.L.active = false; route1A.R.active = false; route32A.active = false;
     renderRoute1A(); renderRoute32A();
     lcClosed = true; renderLcGate();
     renderSignals();
+    stopAllTrains();
     showToast('All tracks, points, calling-on & LC gate reset');
+  }
+
+  // ==================== MINIATURE 3-COACH TRAIN & AUDIO ====================
+  let audioCtx = null;
+  let chhukTimer = null;
+  let trainAnimId = null;
+  let activeTrain = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTrainHorn() {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    // Dual-tone Indian Railways locomotive horn
+    [311.13, 392.00].forEach(freq => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.08);
+      gain.gain.setValueAtTime(0.11, now + 0.75);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.1);
+    });
+    showToast('Horn: POOOOOO-OOONN!');
+  }
+
+  function playChhukBeat() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    // Track-joint click + chhuk filtered noise
+    const bufSize = Math.floor(audioCtx.sampleRate * 0.095);
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(380, now);
+    filter.Q.setValueAtTime(1.6, now);
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(now);
+
+    // Subtle low diesel/electric motor rumble pulse
+    const hum = audioCtx.createOscillator();
+    const humGain = audioCtx.createGain();
+    hum.type = 'triangle';
+    hum.frequency.setValueAtTime(68, now);
+    humGain.gain.setValueAtTime(0.001, now);
+    humGain.gain.exponentialRampToValueAtTime(0.025, now + 0.02);
+    humGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    hum.connect(humGain);
+    humGain.connect(audioCtx.destination);
+    hum.start(now);
+    hum.stop(now + 0.095);
+  }
+
+  function startChhukLoop() {
+    stopChhukLoop();
+    let step = 0;
+    chhukTimer = setInterval(() => {
+      // Rhythmic Indian Railways chhuk-chhuk-chhuk beat
+      if (step % 4 !== 3) playChhukBeat();
+      step++;
+    }, 205);
+  }
+
+  function stopChhukLoop() {
+    if (chhukTimer) {
+      clearInterval(chhukTimer);
+      chhukTimer = null;
+    }
+  }
+
+  function stopAllTrains() {
+    if (trainAnimId) {
+      cancelAnimationFrame(trainAnimId);
+      trainAnimId = null;
+    }
+    stopChhukLoop();
+    activeTrain = null;
+    const layer = document.getElementById('trainLayer');
+    if (layer) layer.innerHTML = '';
+  }
+
+  function drawTrainSvg(dir, x, y) {
+    const layer = document.getElementById('trainLayer');
+    if (!layer) return;
+    layer.innerHTML = '';
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', `translate(${x}, ${y})`);
+
+    // Small Locomotive + 3 Coaches (compact size)
+    const parts = dir === 'DN'
+      ? [
+          { x: -66, w: 20, col: '#1d4ed8', roof: '#93c5fd', label: 'C3' },
+          { x: -44, w: 20, col: '#1d4ed8', roof: '#93c5fd', label: 'C2' },
+          { x: -22, w: 20, col: '#1d4ed8', roof: '#93c5fd', label: 'C1' },
+          { x: 0,   w: 24, col: '#dc2626', roof: '#facc15', label: 'LOCO', loco: true }
+        ]
+      : [
+          { x: 0,   w: 24, col: '#dc2626', roof: '#facc15', label: 'LOCO', loco: true },
+          { x: 26,  w: 20, col: '#0f766e', roof: '#99f6e4', label: 'C1' },
+          { x: 48,  w: 20, col: '#0f766e', roof: '#99f6e4', label: 'C2' },
+          { x: 70,  w: 20, col: '#0f766e', roof: '#99f6e4', label: 'C3' }
+        ];
+
+    parts.forEach(p => {
+      const body = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      body.setAttribute('x', p.x);
+      body.setAttribute('y', -11);
+      body.setAttribute('width', p.w);
+      body.setAttribute('height', 10);
+      body.setAttribute('rx', 2);
+      body.setAttribute('fill', p.col);
+      body.setAttribute('stroke', '#f8fafc');
+      body.setAttribute('stroke-width', '0.7');
+      g.appendChild(body);
+
+      const stripe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      stripe.setAttribute('x', p.x + 1);
+      stripe.setAttribute('y', -11);
+      stripe.setAttribute('width', p.w - 2);
+      stripe.setAttribute('height', 2);
+      stripe.setAttribute('fill', p.roof);
+      g.appendChild(stripe);
+
+      if (p.loco) {
+        // Locomotive front windshield & glowing headlight
+        const cabX = dir === 'DN' ? p.x + p.w - 7 : p.x + 2;
+        const win = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        win.setAttribute('x', cabX);
+        win.setAttribute('y', -8);
+        win.setAttribute('width', 5);
+        win.setAttribute('height', 4);
+        win.setAttribute('rx', 0.8);
+        win.setAttribute('fill', '#e0f2fe');
+        g.appendChild(win);
+
+        const light = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        light.setAttribute('cx', dir === 'DN' ? p.x + p.w - 1 : p.x + 1);
+        light.setAttribute('cy', -4.5);
+        light.setAttribute('r', 1.4);
+        light.setAttribute('fill', '#fef08a');
+        g.appendChild(light);
+      } else {
+        // 3 illuminated passenger windows per coach
+        for (let i = 0; i < 3; i++) {
+          const wRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          wRect.setAttribute('x', p.x + 2.5 + i * 5.5);
+          wRect.setAttribute('y', -7.5);
+          wRect.setAttribute('width', 4);
+          wRect.setAttribute('height', 3.5);
+          wRect.setAttribute('rx', 0.6);
+          wRect.setAttribute('fill', '#fef9c3');
+          wRect.setAttribute('stroke', '#334155');
+          wRect.setAttribute('stroke-width', '0.3');
+          g.appendChild(wRect);
+        }
+      }
+    });
+
+    layer.appendChild(g);
+  }
+
+  // Compute exact Y coordinate for any X position based on the active route / points
+  function getRouteY(dir, x) {
+    if (dir === 'DN') {
+      // 1) Active ROAD-4 route (DN Main -> Point 53R -> ROAD-4)
+      if (document.getElementById('rpath-1A') && route1A.L.active) {
+        if (x < 375) return 125;
+        if (x <= 435) return 125 - ((x - 375) / 60) * 50;
+        if (x <= 815) return 75;
+        if (x <= 925) return 75 + ((x - 815) / 110) * 50;
+        return 125;
+      }
+      // 2) Active ROAD-1 route (DN Main -> 50R -> 51R -> ROAD-1)
+      if (document.getElementById('rpath-1A') && route1A.R.active) {
+        if (x < 255) return 125;
+        if (x <= 315) return 125 + ((x - 255) / 60) * 95;
+        if (x < 365) return 220;
+        if (x <= 425) return 220 + ((x - 365) / 60) * 60;
+        // If Starter 6 exit route (DEP-6) is also set, climb back up to DN Main
+        if (document.getElementById('rpath-6')) {
+          if (x < 815) return 280;
+          if (x <= 875) return 280 - ((x - 815) / 60) * 60;
+          if (x < 972) return 220;
+          if (x <= 1052) return 220 - ((x - 972) / 80) * 95;
+          return 125;
+        }
+        return 280;
+      }
+      // 3) Default DOWN Main Line (ROAD-3)
+      return 125;
+    } else {
+      // Default UP Main Line (ROAD-2)
+      return 220;
+    }
+  }
+
+  // Real-time track occupancy detection based on train position (rear to front)
+  const trainOccupiedSet = new Set();
+  function updateTrainTrackOccupancy(dir, x, y) {
+    const trainMinX = dir === 'DN' ? x - 66 : x;
+    const trainMaxX = dir === 'DN' ? x + 24 : x + 90;
+    const currentlyUnder = new Set();
+
+    trackIds.forEach(id => {
+      const el = document.getElementById(`trk-${id}`);
+      if (!el) return;
+      const ty = parseFloat(el.getAttribute('y1'));
+      if (Math.abs(ty - y) > 12) return;
+      const x1 = parseFloat(el.getAttribute('x1'));
+      const x2 = parseFloat(el.getAttribute('x2'));
+      const segMin = Math.min(x1, x2);
+      const segMax = Math.max(x1, x2);
+      if (trainMaxX >= segMin && trainMinX <= segMax) {
+        currentlyUnder.add(id);
+      }
+    });
+
+    // Mark newly entered tracks as OCCUPIED (RED)
+    currentlyUnder.forEach(id => {
+      if (!trainOccupiedSet.has(id)) {
+        trackState[id] = 'OCCUPIED';
+        const el = document.getElementById(`trk-${id}`);
+        if (el) el.setAttribute('stroke', '#ef4444');
+        trainOccupiedSet.add(id);
+      }
+    });
+
+    // Release tracks the train has cleared (YELLOW if locked by route, else WHITE)
+    Array.from(trainOccupiedSet).forEach(id => {
+      if (!currentlyUnder.has(id)) {
+        const isLocked = Object.values(lockedBySignal).some(list => list.includes(id));
+        trackState[id] = isLocked ? 'LOCKED' : 'FREE';
+        const el = document.getElementById(`trk-${id}`);
+        if (el) el.setAttribute('stroke', isLocked ? '#facc15' : '#ffffff');
+        trainOccupiedSet.delete(id);
+      }
+    });
+
+    // Draw live RED occupied segment directly under the train (visible even on YELLOW route paths)
+    const occLayer = document.getElementById('routeOccLayer');
+    if (occLayer) {
+      occLayer.innerHTML = '';
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', trainMinX);
+      line.setAttribute('y1', y);
+      line.setAttribute('x2', trainMaxX);
+      line.setAttribute('y2', y);
+      line.setAttribute('stroke', '#ef4444');
+      line.setAttribute('stroke-width', '5.5');
+      line.setAttribute('stroke-linecap', 'round');
+      occLayer.appendChild(line);
+    }
+  }
+
+  function startTrain(dir) {
+    ensureAudio();
+    stopAllTrains();
+    playTrainHorn();
+    startChhukLoop();
+
+    const startX = dir === 'DN' ? -220 : 1680;
+    const endX = dir === 'DN' ? 1680 : -220;
+    const speed = dir === 'DN' ? 0.85 : -0.85; // slow smooth speed
+
+    // Signals along each line (sorted in direction of travel)
+    const dnSignals = ['G11', '1A', '2', '4', '6', '8/MMK1D', 'MMK A1'];
+    const upSignals = ['MMK 25/32D', '32A', '31', '25/G12D', 'G12', 'G22'];
+
+    activeTrain = { dir, x: startX, y: getRouteY(dir, startX), speed, endX, stoppedAt: null };
+    showToast(`${dir === 'DN' ? 'DOWN' : 'UP'} Train Started (Following Active Route)`);
+
+    function checkRedSignalAhead() {
+      const list = dir === 'DN' ? dnSignals : upSignals;
+      for (const sigId of list) {
+        const def = signalDefs[sigId];
+        if (!def) continue;
+        // Skip loop/main starter signals that are not on the train's current track Y
+        if (Math.abs(def.y - activeTrain.y) > 32) continue;
+        // Stop right before the signal head if aspect is RED
+        if (def.aspect !== 'R') continue;
+        if (dir === 'DN') {
+          const locoFront = activeTrain.x + 24;
+          const stopX = def.x - 16;
+          if (locoFront >= stopX && locoFront <= stopX + 4) return sigId;
+        } else {
+          const locoFront = activeTrain.x;
+          const stopX = def.x + 16;
+          if (locoFront <= stopX && locoFront >= stopX - 4) return sigId;
+        }
+      }
+      return null;
+    }
+
+    function step() {
+      if (!activeTrain) return;
+      const redSig = checkRedSignalAhead();
+      if (redSig) {
+        if (activeTrain.stoppedAt !== redSig) {
+          activeTrain.stoppedAt = redSig;
+          stopChhukLoop();
+          showToast(`Train STOPPED at Signal ${redSig} (RED)`);
+        }
+        drawTrainSvg(activeTrain.dir, activeTrain.x, activeTrain.y);
+        trainAnimId = requestAnimationFrame(step);
+        return;
+      }
+
+      if (activeTrain.stoppedAt) {
+        activeTrain.stoppedAt = null;
+        playTrainHorn();
+        startChhukLoop();
+        showToast('Signal CLEARED — Train Resuming!');
+      }
+
+      activeTrain.x += activeTrain.speed;
+      activeTrain.y = getRouteY(activeTrain.dir, activeTrain.x);
+      updateTrainTrackOccupancy(activeTrain.dir, activeTrain.x, activeTrain.y);
+      drawTrainSvg(activeTrain.dir, activeTrain.x, activeTrain.y);
+      const done = dir === 'DN' ? activeTrain.x > activeTrain.endX : activeTrain.x < activeTrain.endX;
+      if (done) {
+        // Clear any remaining occupied tracks on exit
+        const occLayer = document.getElementById('routeOccLayer');
+        if (occLayer) occLayer.innerHTML = '';
+        Array.from(trainOccupiedSet).forEach(id => {
+          const isLocked = Object.values(lockedBySignal).some(list => list.includes(id));
+          trackState[id] = isLocked ? 'LOCKED' : 'FREE';
+          const el = document.getElementById(`trk-${id}`);
+          if (el) el.setAttribute('stroke', isLocked ? '#facc15' : '#ffffff');
+          trainOccupiedSet.delete(id);
+        });
+        stopAllTrains();
+        showToast(`${dir === 'DN' ? 'DOWN' : 'UP'} Train Exited Section`);
+        return;
+      }
+      trainAnimId = requestAnimationFrame(step);
+    }
+    trainAnimId = requestAnimationFrame(step);
   }
 
   buildPointPanels();
